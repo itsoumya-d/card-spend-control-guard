@@ -1,0 +1,26 @@
+{
+  "country": "DEFAULT",
+  "currency": "USD",
+  "minorUnitExponent": 2,
+  "defaultStockCapMinor": 1000000,
+  "enhancedStockCapMinor": 2500000,
+  "annualFlowCapMinor": 5000000,
+  "enhancedFlowCapMinor": 12000000,
+  "singleTxnCapMinor": 250000,
+  "pdpcBreachNotifyDays": 30,
+  "pdpcAffectedThreshold": 1000,
+  "idempotencyRetentionHours": 24,
+  "allowedChannels": [
+    "ECOM",
+    "POS_CHIP",
+    "POS_CONTACTLESS",
+    "MOBILE_WALLETS"
+  ],
+  "blockedMccs": [
+    "7995"
+  ],
+  "officialSources": [
+    "https://datatracker.ietf.org/doc/html/rfc9562",
+    "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+  ]
+}
