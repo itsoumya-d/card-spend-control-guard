@@ -1,0 +1,17 @@
+{
+  "suite": "card-spend-control-guard-v1",
+  "scenarios": [
+    {"id": 1, "name": "happy_authorization_minor_unit", "expected": "APPROVED"},
+    {"id": 2, "name": "exact_idempotence_uuid_replay", "expected": "REPLAYED_APPROVED"},
+    {"id": 3, "name": "reused_idempotency_key_payload_mismatch", "expected": "IdempotencyConflictException"},
+    {"id": 4, "name": "capture_within_authorized_hold", "expected": "CAPTURED"},
+    {"id": 5, "name": "capture_exact_retry_idempotent", "expected": "REPLAYED_CAPTURED"},
+    {"id": 6, "name": "disabled_spend_channel_rejected", "expected": "CHANNEL_DISABLED"},
+    {"id": 7, "name": "blocked_mcc_rejected", "expected": "MCC_BLOCKED"},
+    {"id": 8, "name": "currency_mismatch_rejected", "expected": "CURRENCY_MISMATCH"},
+    {"id": 9, "name": "singapore_stock_cap_boundary_exceeded", "expected": "IllegalArgumentException"},
+    {"id": 10, "name": "frozen_card_rejected", "expected": "CARD_NOT_ACTIVE"},
+    {"id": 11, "name": "double_entry_zero_sum_invariant", "expected": "RESIDUAL_ZERO"},
+    {"id": 12, "name": "missing_country_pack_falls_back_to_default", "expected": "DEFAULT_PACK"}
+  ]
+}

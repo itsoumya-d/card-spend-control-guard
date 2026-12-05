@@ -1,0 +1,30 @@
+{
+  "country": "SG",
+  "currency": "SGD",
+  "minorUnitExponent": 2,
+  "defaultStockCapMinor": 500000,
+  "enhancedStockCapMinor": 2000000,
+  "annualFlowCapMinor": 3000000,
+  "enhancedFlowCapMinor": 10000000,
+  "singleTxnCapMinor": 500000,
+  "pdpcBreachNotifyDays": 3,
+  "pdpcAffectedThreshold": 500,
+  "idempotencyRetentionHours": 72,
+  "allowedChannels": [
+    "ECOM",
+    "POS_CHIP",
+    "POS_CONTACTLESS",
+    "POS_MAGSTRIPE",
+    "ATM_WITHDRAWAL",
+    "MOBILE_WALLETS"
+  ],
+  "blockedMccs": [
+    "7995",
+    "4829"
+  ],
+  "officialSources": [
+    "https://www.pdpc.gov.sg/data-protection-obligations",
+    "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach",
+    "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+  ]
+}
