@@ -1,0 +1,77 @@
+{
+  "country": "IN",
+  "currency": "INR",
+  "minorUnitExponent": 2,
+  "defaultStockCapMinor": 1000000,
+  "enhancedStockCapMinor": 20000000,
+  "annualFlowCapMinor": 12000000,
+  "enhancedFlowCapMinor": 20000000,
+  "singleTxnCapMinor": 500000,
+  "smallInvoiceCapMinor": 0,
+  "pdpcBreachNotifyDays": 1,
+  "pdpcAffectedThreshold": 1,
+  "idempotencyRetentionHours": 72,
+  "allowedChannels": [
+    "ECOM",
+    "POS_CHIP",
+    "POS_CONTACTLESS",
+    "ATM_WITHDRAWAL",
+    "MOBILE_WALLETS"
+  ],
+  "blockedMccs": [
+    "7995",
+    "4829"
+  ],
+  "officialSources": [
+    "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156",
+    "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11999&Mode=0",
+    "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+    "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+  ],
+  "rules": [
+    {
+      "id": "in_currency_inr",
+      "decides": "ISO 4217 currency code and minor unit exponent (paise) for India",
+      "values": {
+        "currency": "INR",
+        "numericCode": 356,
+        "minorUnitExponent": 2
+      },
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "in_rbi_ppi_limits",
+      "decides": "RBI Master Direction Small PPI (Rs. 10,000 balance / Rs. 1,20,000 FY load) and Full-KYC PPI (Rs. 2,00,000 balance) limits in paise",
+      "values": {
+        "smallPpiOutstandingCapMinor": 1000000,
+        "smallPpiMonthlyLoadCapMinor": 1000000,
+        "smallPpiAnnualLoadCapMinor": 12000000,
+        "fullKycOutstandingCapMinor": 20000000,
+        "crossBorderSingleTxnCapMinor": 1000000,
+        "crossBorderMonthlyCapMinor": 5000000
+      },
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "in_rbi_contactless_afa",
+      "decides": "Contactless PoS card transaction relaxation of Additional Factor of Authentication (AFA) up to Rs. 5,000 per transaction",
+      "values": {
+        "contactlessNoAfaCapMinor": 500000
+      },
+      "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11999&Mode=0",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "in_cert_in_70b_incident_sla",
+      "decides": "Mandatory cyber incident reporting deadline (6 hours) and rolling ICT log retention in India (180 days) under CERT-In Directions Sec 70B",
+      "values": {
+        "notifyHours": 6,
+        "ictLogRetentionDays": 180
+      },
+      "source_url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+      "checked_on": "2026-12-07"
+    }
+  ]
+}

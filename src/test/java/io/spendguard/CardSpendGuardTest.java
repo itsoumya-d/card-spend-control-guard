@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -289,6 +291,84 @@ class CardSpendGuardTest {
         assertThrows(IdempotencyConflictException.class, () -> engine.authorize(
                 new AuthorizationRequest("de-idem-1", "de-card-cur", "m-de-2", 3_000L, "EUR", SpendChannel.ECOM, "5411", "DE")));
         assertEquals(0L, ledger.netSystemSum());
+    }
+
+    @Test
+    void enforcesIndiaSmallPpiStockAndContactlessLimitsInPaise() {
+        // Sources:
+        // - https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156 (Para 9.1: Rs. 10,000 Small PPI cap = 1,000,000 paise)
+        // - https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11999&Mode=0 (Rs. 5,000 contactless PoS AFA cap = 500,000 paise)
+        CountryPolicy in = CountryPolicy.loadStrict("IN", PACKS_DIR);
+        assertEquals("IN", in.country());
+        assertEquals("INR", in.currency());
+        assertEquals(2, in.minorUnitExponent());
+
+        DoubleEntryLedger ledger = new DoubleEntryLedger();
+        CardSpendGuardEngine engine = new CardSpendGuardEngine(
+                in, ledger, Clock.fixed(Instant.parse("2026-12-07T09:00:00Z"), ZoneOffset.UTC));
+
+        engine.issueCard("in-card-max", "in-fund-max", 1_000_000L, EnumSet.allOf(SpendChannel.class));
+        assertThrows(IllegalArgumentException.class, () ->
+                engine.issueCard("in-card-over", "in-fund-over", 1_000_001L, EnumSet.allOf(SpendChannel.class)));
+
+        AuthorizationDecision tapOk = engine.authorize(new AuthorizationRequest(
+                "in-tap-5k", "in-card-max", "m-in-1", 500_000L, "INR", SpendChannel.POS_CONTACTLESS, "5411", "IN"));
+        assertTrue(tapOk.approved());
+
+        AuthorizationDecision tapOver = engine.authorize(new AuthorizationRequest(
+                "in-tap-over", "in-card-max", "m-in-1", 500_001L, "INR", SpendChannel.POS_CONTACTLESS, "5411", "IN"));
+        assertFalse(tapOver.approved());
+        assertEquals("SINGLE_TXN_CAP_EXCEEDED", tapOver.reasonCode());
+        assertEquals(0L, ledger.netSystemSum());
+    }
+
+    @Test
+    void enforcesIndiaFullKycAnnualFlowAndCertInRules() {
+        // Sources:
+        // - https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156 (Para 9.1: Rs. 1,20,000 FY load; Para 9.2: Rs. 2,00,000 Full-KYC)
+        // - https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf (6 hours cyber incident SLA; 180 days ICT log retention)
+        CountryPolicy in = CountryPolicy.loadStrict("in", PACKS_DIR);
+        assertEquals(12_000_000L, in.annualFlowCapMinor());
+        assertEquals(20_000_000L, in.enhancedStockCapMinor());
+        assertEquals(1, in.pdpcBreachNotifyDays());
+        CountryPolicy.RuleSpec certIn = in.rules().stream()
+                .filter(r -> "in_cert_in_70b_incident_sla".equals(r.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(6L, certIn.values().get("notifyHours"));
+        assertEquals(180L, certIn.values().get("ictLogRetentionDays"));
+    }
+
+    @Test
+    void exposesIndiaDeclarativeRulesAndRejectsMalformedBadInputs() throws IOException {
+        // Source: https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml
+        CountryPolicy in = CountryPolicy.loadStrict("IN", PACKS_DIR);
+        assertTrue(in.rules().size() >= 4);
+        assertTrue(in.rules().stream().allMatch(rule ->
+                rule.sourceUrl().startsWith("https://") && "2026-12-07".equals(rule.checkedOn())));
+
+        String baseJson = Files.readString(PACKS_DIR.resolve("in").resolve("rules.json"));
+        String[] badReplacements = {
+                baseJson.replace("\"currency\": \"INR\"", "\"currency\": \"in\""),
+                baseJson.replace("\"minorUnitExponent\": 2", "\"minorUnitExponent\": -1"),
+                baseJson.replace("\"defaultStockCapMinor\": 1000000", "\"defaultStockCapMinor\": -100"),
+                baseJson.replace("\"singleTxnCapMinor\": 500000", "\"singleTxnCapMinor\": 0"),
+                baseJson.replace("\"enhancedStockCapMinor\": 20000000", "\"enhancedStockCapMinor\": 500000")
+        };
+        String[] names = {"ba", "bb", "bc", "bd", "be"};
+        int refused = 0;
+        Path tmp = Files.createTempDirectory("bad-pack-test");
+        for (int i = 0; i < badReplacements.length; i++) {
+            Path sub = tmp.resolve(names[i]);
+            Files.createDirectories(sub);
+            Files.writeString(sub.resolve("rules.json"), badReplacements[i]);
+            try {
+                CountryPolicy.loadStrict(names[i], tmp);
+            } catch (IllegalArgumentException expected) {
+                refused++;
+            }
+        }
+        assertEquals(5, refused);
     }
 
     private static final class MutableClock extends Clock {

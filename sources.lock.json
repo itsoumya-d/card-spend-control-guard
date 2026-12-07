@@ -53,6 +53,27 @@
       "url": "https://www.gesetze-im-internet.de/ustdv_1980/__33.html",
       "sha256": "aa5ec6111492b06c7bbc4c23053b7e5c3e969a807d84bbc69a641548e8ff0558",
       "checked_on": "2026-12-07"
+    },
+    {
+      "id": "in_rbi_ppi_md",
+      "country": "IN",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156",
+      "sha256": "8bff02988d258a31aa1fc722f760ef0b21a55090669e6b9d5ca8c4c89c9b0f61",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "in_rbi_contactless_afa",
+      "country": "IN",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11999&Mode=0",
+      "sha256": "218d3d4bfaa9cf134312bbd303aa6bef2bc312a12a11a7b9af470d4eaea01545",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "in_cert_in_70b",
+      "country": "IN",
+      "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+      "sha256": "202c2f3953d792dcfb3ecb3634fc82ab75437ee596de89b8d59a211e8e42431f",
+      "checked_on": "2026-12-07"
     }
   ]
 }
