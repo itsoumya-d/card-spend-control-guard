@@ -137,6 +137,18 @@ public record CountryPolicy(
         int affectedThreshold = (int) requireLong(obj, "pdpcAffectedThreshold");
         int retentionHours = (int) requireLong(obj, "idempotencyRetentionHours");
 
+        if (!currency.matches("[A-Z]{3}")) {
+            throw new IllegalArgumentException("Invalid ISO 4217 currency code: " + currency);
+        }
+        if (exp < 0 || exp > 6) {
+            throw new IllegalArgumentException("minorUnitExponent must be in [0, 6]: " + exp);
+        }
+        if (stockCap <= 0L || enhancedStockCap < stockCap || annualFlow <= 0L || enhancedFlow < annualFlow
+                || singleCap <= 0L || smallInvoiceCap < 0L || notifyDays <= 0 || affectedThreshold <= 0
+                || retentionHours <= 0) {
+            throw new IllegalArgumentException("Negative or inconsistent minor-unit/threshold cap in pack: " + country);
+        }
+
         EnumSet<SpendChannel> channels = EnumSet.noneOf(SpendChannel.class);
         for (Object item : requireList(obj, "allowedChannels")) {
             channels.add(SpendChannel.valueOf(String.valueOf(item)));
