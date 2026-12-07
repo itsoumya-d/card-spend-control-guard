@@ -1,0 +1,85 @@
+{
+  "country": "DE",
+  "currency": "EUR",
+  "minorUnitExponent": 2,
+  "defaultStockCapMinor": 15000,
+  "enhancedStockCapMinor": 100000,
+  "annualFlowCapMinor": 15000,
+  "enhancedFlowCapMinor": 1500000,
+  "singleTxnCapMinor": 5000,
+  "smallInvoiceCapMinor": 25000,
+  "pdpcBreachNotifyDays": 3,
+  "pdpcAffectedThreshold": 1,
+  "idempotencyRetentionHours": 72,
+  "allowedChannels": [
+    "ECOM",
+    "POS_CHIP",
+    "POS_CONTACTLESS",
+    "ATM_WITHDRAWAL",
+    "MOBILE_WALLETS"
+  ],
+  "blockedMccs": [
+    "7995",
+    "4829"
+  ],
+  "officialSources": [
+    "https://www.gesetze-im-internet.de/kredwg/__25i.html",
+    "https://www.gesetze-im-internet.de/gwg_2017/__10.html",
+    "https://www.gesetze-im-internet.de/bdsg_2018/__65.html",
+    "https://www.gesetze-im-internet.de/ustdv_1980/__33.html",
+    "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+  ],
+  "rules": [
+    {
+      "id": "de_currency_eur",
+      "decides": "ISO 4217 currency code and minor unit exponent for Germany",
+      "values": {
+        "currency": "EUR",
+        "numericCode": 978,
+        "minorUnitExponent": 2
+      },
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "de_kwg_25i_emoney_limits",
+      "decides": "Simplified customer due diligence limits for prepaid e-money instruments under KWG § 25i Abs. 2",
+      "values": {
+        "maxStoredMinor": 15000,
+        "monthlyReloadableCapMinor": 15000,
+        "remoteOrCashRedemptionCapMinor": 5000
+      },
+      "source_url": "https://www.gesetze-im-internet.de/kredwg/__25i.html",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "de_gwg_10_cdd_thresholds",
+      "decides": "Money transfer and general non-cash customer due diligence thresholds under GwG § 10 Abs. 3 Nr. 2",
+      "values": {
+        "moneyTransferCddMinor": 100000,
+        "generalNonCashCddMinor": 1500000
+      },
+      "source_url": "https://www.gesetze-im-internet.de/gwg_2017/__10.html",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "de_bdsg_65_breach_notify",
+      "decides": "Supervisory personal data breach notification deadline under BDSG § 65 Abs. 1",
+      "values": {
+        "notifyHours": 72,
+        "notifyDays": 3
+      },
+      "source_url": "https://www.gesetze-im-internet.de/bdsg_2018/__65.html",
+      "checked_on": "2026-12-07"
+    },
+    {
+      "id": "de_ustdv_33_small_invoice",
+      "decides": "Maximum gross receipt total eligible for simplified small-value invoice details under UStDV § 33",
+      "values": {
+        "smallInvoiceGrossCapMinor": 25000
+      },
+      "source_url": "https://www.gesetze-im-internet.de/ustdv_1980/__33.html",
+      "checked_on": "2026-12-07"
+    }
+  ]
+}

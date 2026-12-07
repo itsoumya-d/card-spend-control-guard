@@ -12,10 +12,24 @@ Card issuing and spend-control APIs face three recurring failure modes:
 
 ## Jurisdiction Rule Packs (Data)
 
-| Pack | Currency | Default Stock Cap (minor) | Enhanced Cap (minor) | Annual Flow Cap (minor) | Breach Notify SLA | Source Lock IDs |
-|---|---|---:|---:|---:|---:|---|
-| `packs/sg/rules.json` | `SGD` | `500000` (SGD 5,000) | `2000000` (SGD 20,000) | `3000000` (SGD 30,000) | 3 days / 500 affected | `sg_pdpc_obligations`, `sg_pdpc_breach_report`, `iso_4217_minor_units` |
-| `packs/default/rules.json` | `USD` | `1000000` (USD 10,000) | `2500000` (USD 25,000) | `5000000` (USD 50,000) | 30 days / 1,000 affected | `ietf_rfc9562_uuid`, `iso_4217_minor_units` |
+Rules as of `2026-12-07`. Not legal or tax advice - check the official source.
+
+| Pack | Currency | Default Stock Cap (minor) | Enhanced Stock / Flow Cap (minor) | Single Txn Cap (minor) | Small-Invoice Cap (minor) | Breach Notify SLA | Source Lock IDs |
+|---|---|---:|---:|---:|---:|---:|---|
+| `packs/de/rules.json` | `EUR` | `15000` (EUR 150) | `100000` / `1500000` (EUR 1,000 / 15,000) | `5000` (EUR 50) | `25000` (EUR 250) | 3 days / 72h (`§ 65 BDSG`) | `de_kwg_25i`, `de_gwg_10`, `de_bdsg_65`, `de_ustdv_33`, `iso_4217_minor_units` |
+| `packs/sg/rules.json` | `SGD` | `500000` (SGD 5,000) | `2000000` / `10000000` (SGD 20,000 / 100,000) | `500000` (SGD 5,000) | — | 3 days / 500 affected | `sg_pdpc_obligations`, `sg_pdpc_breach_report`, `iso_4217_minor_units` |
+| `packs/default/rules.json` | `USD` | `1000000` (USD 10,000) | `2500000` / `12000000` (USD 25,000 / 120,000) | `250000` (USD 2,500) | — | 30 days / 1,000 affected | `ietf_rfc9562_uuid`, `iso_4217_minor_units` |
+
+### Strict Country Selection & Germany Coverage
+
+- `CountryPolicy.loadStrict("DE", Path.of("packs"))` requires an exact matching jurisdiction file and throws `IllegalArgumentException` for blank or unknown country codes (no silent default fallback).
+- Germany (`DE`) tests in `CardSpendGuardTest` verify KWG § 25i simplified e-money limits, GwG § 10 CDD thresholds, BDSG § 65 breach notification SLA, UStDV § 33 simplified invoice cap, and ISO 4217 EUR minor units (`0 / 5` before -> `5 / 5` passing after).
+
+### Not covered yet
+
+- `§ 10 Abs. 6a GwG` cash-payment counterparty thresholds (`EUR 10,000` physical cash / high-value goods) and `§ 147 AO` multi-year fiscal archive retention schedules (`8` / `10` years).
+- German VAT line-item rate validation (`§ 12 UStG` `19%` standard / `7%` reduced rates) and energy-market BDEW/GPKE settlement deadline timers.
+- State-level data protection supervisory authority routing beyond federal `§ 65 BDSG` (private entities report under EU GDPR Art. 33 to their Land supervisory authority).
 
 ## Benchmark & Guarded Scenarios
 
