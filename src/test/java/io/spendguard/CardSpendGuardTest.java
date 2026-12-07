@@ -190,6 +190,107 @@ class CardSpendGuardTest {
         assertEquals(12, res.guardedTotal());
     }
 
+    @Test
+    void rejectsUnknownOrBlankCountryWithoutSilentGuess() {
+        // Explicit country selection rejects unknown or missing codes rather than silently falling back.
+        IllegalArgumentException unknown = assertThrows(
+                IllegalArgumentException.class, () -> CountryPolicy.loadStrict("XX", PACKS_DIR));
+        assertTrue(unknown.getMessage().contains("Unknown country rule pack"));
+        assertThrows(IllegalArgumentException.class, () -> CountryPolicy.loadStrict("", PACKS_DIR));
+        assertThrows(IllegalArgumentException.class, () -> CountryPolicy.loadStrict(null, PACKS_DIR));
+        assertEquals("DEFAULT", CountryPolicy.load("JP", PACKS_DIR).country());
+    }
+
+    @Test
+    void enforcesGermanySimplifiedEMoneyStockAndRemoteTxnLimits() {
+        // Source: https://www.gesetze-im-internet.de/kredwg/__25i.html (KWG § 25i Abs. 2 Nr. 1, 2, 6: 150 EUR cap, 50 EUR remote txn)
+        CountryPolicy de = CountryPolicy.loadStrict("DE", PACKS_DIR);
+        assertEquals("DE", de.country());
+        assertEquals("EUR", de.currency());
+        assertEquals(2, de.minorUnitExponent());
+
+        DoubleEntryLedger ledger = new DoubleEntryLedger();
+        CardSpendGuardEngine engine = new CardSpendGuardEngine(
+                de, ledger, Clock.fixed(Instant.parse("2026-12-07T09:00:00Z"), ZoneOffset.UTC));
+
+        engine.issueCard("de-card-max", "de-fund-max", 15_000L, EnumSet.allOf(SpendChannel.class));
+        assertThrows(IllegalArgumentException.class, () ->
+                engine.issueCard("de-card-over", "de-fund-over", 15_001L, EnumSet.allOf(SpendChannel.class)));
+
+        AuthorizationDecision remoteOk = engine.authorize(
+                new AuthorizationRequest("de-auth-50", "de-card-max", "m-de-1", 5_000L, "EUR", SpendChannel.ECOM, "5411", "DE"));
+        assertTrue(remoteOk.approved());
+
+        AuthorizationDecision remoteOver = engine.authorize(
+                new AuthorizationRequest("de-auth-over", "de-card-max", "m-de-1", 5_001L, "EUR", SpendChannel.ECOM, "5411", "DE"));
+        assertFalse(remoteOver.approved());
+        assertEquals("SINGLE_TXN_CAP_EXCEEDED", remoteOver.reasonCode());
+
+        assertTrue(engine.authorize(
+                new AuthorizationRequest("de-auth-50b", "de-card-max", "m-de-1", 5_000L, "EUR", SpendChannel.ECOM, "5411", "DE")).approved());
+        assertTrue(engine.authorize(
+                new AuthorizationRequest("de-auth-50c", "de-card-max", "m-de-1", 5_000L, "EUR", SpendChannel.ECOM, "5411", "DE")).approved());
+        AuthorizationDecision flowExhausted = engine.authorize(
+                new AuthorizationRequest("de-auth-flow-over", "de-card-max", "m-de-1", 1L, "EUR", SpendChannel.ECOM, "5411", "DE"));
+        assertFalse(flowExhausted.approved());
+        assertEquals("ANNUAL_FLOW_CAP_EXCEEDED", flowExhausted.reasonCode());
+        assertEquals(0L, ledger.netSystemSum());
+    }
+
+    @Test
+    void enforcesGermanyAmlEnhancedAndBreachSlaThresholds() {
+        // Sources:
+        // - https://www.gesetze-im-internet.de/gwg_2017/__10.html (§ 10 Abs. 3 Nr. 2 GwG: 1,000 EUR transfer / 15,000 EUR CDD)
+        // - https://www.gesetze-im-internet.de/bdsg_2018/__65.html (§ 65 Abs. 1 BDSG: 72 hours / 3 days breach notify SLA)
+        // - https://www.gesetze-im-internet.de/ustdv_1980/__33.html (§ 33 UStDV: 250 EUR small-value invoice)
+        CountryPolicy de = CountryPolicy.loadStrict("DE", PACKS_DIR);
+        assertEquals(15_000L, de.defaultStockCapMinor());
+        assertEquals(100_000L, de.enhancedStockCapMinor());
+        assertEquals(1_500_000L, de.enhancedFlowCapMinor());
+        assertEquals(5_000L, de.singleTxnCapMinor());
+        assertEquals(25_000L, de.smallInvoiceCapMinor());
+        assertEquals(3, de.pdpcBreachNotifyDays());
+        assertEquals(72, de.idempotencyRetentionHours());
+    }
+
+    @Test
+    void exposesGermanyDeclarativeRuleMetadataWithCheckedUrls() {
+        // Source: https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml
+        CountryPolicy de = CountryPolicy.loadStrict("de", PACKS_DIR);
+        assertTrue(de.rules().size() >= 4);
+        assertTrue(de.rules().stream().allMatch(rule ->
+                rule.id() != null && !rule.id().isBlank()
+                        && rule.decides() != null && !rule.decides().isBlank()
+                        && rule.values() != null && !rule.values().isEmpty()
+                        && rule.sourceUrl().startsWith("https://")
+                        && "2026-12-07".equals(rule.checkedOn())));
+        assertTrue(de.rules().stream().anyMatch(r ->
+                "https://www.gesetze-im-internet.de/kredwg/__25i.html".equals(r.sourceUrl())));
+        assertTrue(de.rules().stream().anyMatch(r ->
+                "https://www.gesetze-im-internet.de/bdsg_2018/__65.html".equals(r.sourceUrl())));
+    }
+
+    @Test
+    void rejectsCurrencyMismatchAndTamperedReplayUnderGermanyPolicy() {
+        // Source: https://www.gesetze-im-internet.de/ustdv_1980/__33.html
+        CountryPolicy de = CountryPolicy.loadStrict("DE", PACKS_DIR);
+        DoubleEntryLedger ledger = new DoubleEntryLedger();
+        CardSpendGuardEngine engine = new CardSpendGuardEngine(de, ledger, Clock.systemUTC());
+        engine.issueCard("de-card-cur", "de-fund-cur", 10_000L, EnumSet.of(SpendChannel.ECOM));
+
+        AuthorizationDecision usdRejected = engine.authorize(
+                new AuthorizationRequest("de-usd-1", "de-card-cur", "m-de-2", 1_000L, "USD", SpendChannel.ECOM, "5411", "DE"));
+        assertFalse(usdRejected.approved());
+        assertEquals("CURRENCY_MISMATCH", usdRejected.reasonCode());
+
+        AuthorizationRequest valid = new AuthorizationRequest(
+                "de-idem-1", "de-card-cur", "m-de-2", 2_500L, "EUR", SpendChannel.ECOM, "5411", "DE");
+        assertTrue(engine.authorize(valid).approved());
+        assertThrows(IdempotencyConflictException.class, () -> engine.authorize(
+                new AuthorizationRequest("de-idem-1", "de-card-cur", "m-de-2", 3_000L, "EUR", SpendChannel.ECOM, "5411", "DE")));
+        assertEquals(0L, ledger.netSystemSum());
+    }
+
     private static final class MutableClock extends Clock {
         private Instant current;
 
