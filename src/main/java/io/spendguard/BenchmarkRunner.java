@@ -25,8 +25,10 @@ public final class BenchmarkRunner {
     public static void main(String[] args) {
         Path packs = args.length > 0 ? Path.of(args[0]) : Path.of("packs");
         if (args.length > 1) {
-            EvalResult eval = runSgEval(packs, Path.of(args[1]));
-            System.out.printf("sg_eval_passed=%d/%d%n", eval.passed(), eval.total());
+            Path evalPath = Path.of(args[1]);
+            String country = detectEvalCountry(evalPath);
+            EvalResult eval = runCountryEval(country, packs, evalPath);
+            System.out.printf("%s_eval_passed=%d/%d%n", country.toLowerCase(java.util.Locale.ROOT), eval.passed(), eval.total());
             if (eval.passed() != eval.total()) {
                 System.exit(1);
             }
@@ -55,7 +57,12 @@ public final class BenchmarkRunner {
 
     @SuppressWarnings("unchecked")
     public static EvalResult runSgEval(Path packsDir, Path evalFile) {
-        CountryPolicy sg = CountryPolicy.loadStrict("SG", packsDir);
+        return runCountryEval("SG", packsDir, evalFile);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static EvalResult runCountryEval(String countryCode, Path packsDir, Path evalFile) {
+        CountryPolicy policy = CountryPolicy.loadStrict(countryCode, packsDir);
         try {
             Map<String, Object> root = MiniJson.parseObject(Files.readString(evalFile, StandardCharsets.UTF_8));
             List<Map<String, Object>> cases = (List<Map<String, Object>>) root.get("cases");
@@ -64,11 +71,21 @@ public final class BenchmarkRunner {
             }
             int passed = 0;
             for (int i = 0; i < cases.size(); i++) {
-                if (evaluateSgCase(sg, cases.get(i), i)) {
+                if (evaluateSgCase(policy, cases.get(i), i)) {
                     passed++;
                 }
             }
             return new EvalResult(passed, cases.size());
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed to read eval file: " + evalFile, ex);
+        }
+    }
+
+    private static String detectEvalCountry(Path evalFile) {
+        try {
+            Map<String, Object> root = MiniJson.parseObject(Files.readString(evalFile, StandardCharsets.UTF_8));
+            Object country = root.get("country");
+            return country != null ? String.valueOf(country) : "SG";
         } catch (IOException ex) {
             throw new IllegalStateException("Failed to read eval file: " + evalFile, ex);
         }
@@ -123,7 +140,7 @@ public final class BenchmarkRunner {
                 String.valueOf(row.get("currency")),
                 SpendChannel.valueOf(String.valueOf(row.get("channel"))),
                 String.valueOf(row.get("mcc")),
-                "SG"));
+                sg.country()));
         return String.valueOf(row.get("expected")).equals(d.reasonCode()) && ledger.netSystemSum() == 0L;
     }
 

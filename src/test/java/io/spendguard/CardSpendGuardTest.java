@@ -434,6 +434,64 @@ class CardSpendGuardTest {
         assertEquals(12, eval.total());
     }
 
+    @Test
+    void enforcesUnitedKingdomStrictPolicyAndIso4217Gbp() {
+        // Source: https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml
+        CountryPolicy gb = CountryPolicy.loadStrict("GB", PACKS_DIR);
+        assertEquals("GB", gb.country());
+        assertEquals("GBP", gb.currency());
+        assertEquals(2, gb.minorUnitExponent());
+        CountryPolicy.RuleSpec ccyRule = gb.rules().stream()
+                .filter(r -> "gb_currency_gbp".equals(r.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(826L, ccyRule.values().get("numericCode"));
+        assertEquals(2L, ccyRule.values().get("minorUnitExponent"));
+        assertThrows(IllegalArgumentException.class, () -> CountryPolicy.loadStrict("XX", PACKS_DIR));
+    }
+
+    @Test
+    void enforcesUnitedKingdomMlr2017Reg38EMoneyLimits() {
+        // Source: https://www.legislation.gov.uk/uksi/2017/692/regulation/38 (GBP 150 stored/monthly, GBP 50 remote/cash redemption)
+        CountryPolicy gb = CountryPolicy.loadStrict("gb", PACKS_DIR);
+        CountryPolicy.RuleSpec reg38 = gb.rules().stream()
+                .filter(r -> "gb_mlr2017_reg38_emoney_sdd".equals(r.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(15_000L, reg38.values().get("maxStoredMinor"));
+        assertEquals(15_000L, reg38.values().get("monthlyPaymentCapMinor"));
+        assertEquals(5_000L, reg38.values().get("remoteOrCashRedemptionCapMinor"));
+
+        CardSpendGuardEngine engine = new CardSpendGuardEngine(gb, new DoubleEntryLedger(), Clock.systemUTC());
+        engine.issueCard("gb-ok", "gb-f-ok", 15_000L, EnumSet.allOf(SpendChannel.class));
+        assertThrows(IllegalArgumentException.class, () ->
+                engine.issueCard("gb-over", "gb-f-over", 15_001L, EnumSet.allOf(SpendChannel.class)));
+        assertEquals("APPROVED", engine.authorize(
+                new AuthorizationRequest("gb-txn-ok", "gb-ok", "m-gb", 5_000L, "GBP", SpendChannel.ECOM, "5411", "GB")).reasonCode());
+        assertEquals("SINGLE_TXN_CAP_EXCEEDED", engine.authorize(
+                new AuthorizationRequest("gb-txn-over", "gb-ok", "m-gb", 5_001L, "GBP", SpendChannel.ECOM, "5411", "GB")).reasonCode());
+    }
+
+    @Test
+    void enforcesUnitedKingdomIcoBreachAndHmrcSimplifiedInvoice() {
+        // Sources:
+        // - https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/ (72-hour / 3-day reporting)
+        // - https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021 (GBP 250 simplified VAT invoice threshold, 6y VAT record retention)
+        CountryPolicy gb = CountryPolicy.loadStrict("GB", PACKS_DIR);
+        assertEquals(25_000L, gb.smallInvoiceCapMinor());
+        assertEquals(3, gb.pdpcBreachNotifyDays());
+        assertTrue(gb.rules().stream().allMatch(rule ->
+                rule.sourceUrl().startsWith("https://") && "2026-12-08".equals(rule.checkedOn())));
+        assertEquals("NOTIFIABLE_3_DAYS", BenchmarkRunner.assessPdpcBreach(gb, 1, true));
+    }
+
+    @Test
+    void runsFixedUnitedKingdomEvalFileTwelveOfTwelve() {
+        BenchmarkRunner.EvalResult eval = BenchmarkRunner.runCountryEval("GB", PACKS_DIR, Path.of("evals/gb_scenarios.json"));
+        assertEquals(12, eval.passed());
+        assertEquals(12, eval.total());
+    }
+
     private static final class MutableClock extends Clock {
         private Instant current;
 
