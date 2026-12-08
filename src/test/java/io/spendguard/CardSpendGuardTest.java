@@ -371,6 +371,69 @@ class CardSpendGuardTest {
         assertEquals(5, refused);
     }
 
+    @Test
+    void enforcesSingaporeStrictPolicyAndIso4217MinorUnits() {
+        // Source: https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml
+        CountryPolicy sg = CountryPolicy.loadStrict("SG", PACKS_DIR);
+        assertEquals("SG", sg.country());
+        assertEquals("SGD", sg.currency());
+        assertEquals(2, sg.minorUnitExponent());
+        CountryPolicy.RuleSpec ccyRule = sg.rules().stream()
+                .filter(r -> "sg_currency_sgd".equals(r.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(702L, ccyRule.values().get("numericCode"));
+        assertEquals(2L, ccyRule.values().get("minorUnitExponent"));
+        assertThrows(IllegalArgumentException.class, () -> CountryPolicy.loadStrict("ZZ", PACKS_DIR));
+    }
+
+    @Test
+    void enforcesSingaporePsaEMoneyStockAndFlowWorkedExamples() {
+        // Sources:
+        // - https://sso.agc.gov.sg/SL/PSA2019-RG2?DocDate=20251216 (Reg 18(1): $20,000 stock cap; Reg 18(2): $100,000 flow cap)
+        // - https://sso.agc.gov.sg/Act/PSA2019?ProvIds=P12-#pr24- (Section 24 personal payment account e-money restrictions)
+        CountryPolicy sg = CountryPolicy.loadStrict("sg", PACKS_DIR);
+        CountryPolicy.RuleSpec psr = sg.rules().stream()
+                .filter(r -> "sg_psr_reg18_emoney_caps".equals(r.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(2_000_000L, psr.values().get("enhancedStockCapMinor"));
+        assertEquals(10_000_000L, psr.values().get("enhancedFlowCapMinor"));
+        assertEquals(2_000_000L, sg.enhancedStockCapMinor());
+        assertEquals(10_000_000L, sg.enhancedFlowCapMinor());
+
+        DoubleEntryLedger ledger = new DoubleEntryLedger();
+        CardSpendGuardEngine engine = new CardSpendGuardEngine(sg, ledger, Clock.systemUTC());
+        engine.issueCard("sg-psa-ok", "sg-fund-ok", 500_000L, EnumSet.allOf(SpendChannel.class));
+        assertThrows(IllegalArgumentException.class, () ->
+                engine.issueCard("sg-psa-over", "sg-fund-over", 500_001L, EnumSet.allOf(SpendChannel.class)));
+        assertEquals("SINGLE_TXN_CAP_EXCEEDED", engine.authorize(
+                new AuthorizationRequest("sg-over-1", "sg-psa-ok", "m-sg", 500_001L, "SGD", SpendChannel.ECOM, "5411", "SG")).reasonCode());
+    }
+
+    @Test
+    void enforcesSingaporePdpcBreachWorkedExamples() {
+        // Sources:
+        // - https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach (3 calendar days; >= 500 individuals or significant harm)
+        // - https://www.pdpc.gov.sg/data-protection-obligations (Accountability Obligation: DPO contact and retention policies)
+        CountryPolicy sg = CountryPolicy.loadStrict("SG", PACKS_DIR);
+        assertEquals(3, sg.pdpcBreachNotifyDays());
+        assertEquals(500, sg.pdpcAffectedThreshold());
+        assertTrue(sg.rules().stream().allMatch(rule ->
+                rule.sourceUrl().startsWith("https://") && "2026-12-08".equals(rule.checkedOn())));
+        assertEquals("NOT_NOTIFIABLE", BenchmarkRunner.assessPdpcBreach(sg, 499, false));
+        assertEquals("NOTIFIABLE_3_DAYS", BenchmarkRunner.assessPdpcBreach(sg, 500, false));
+        assertEquals("NOTIFIABLE_3_DAYS", BenchmarkRunner.assessPdpcBreach(sg, 700, false));
+        assertEquals("NOTIFIABLE_3_DAYS", BenchmarkRunner.assessPdpcBreach(sg, 1, true));
+    }
+
+    @Test
+    void runsFixedSingaporeEvalFileTwelveOfTwelve() {
+        BenchmarkRunner.EvalResult eval = BenchmarkRunner.runSgEval(PACKS_DIR, Path.of("evals/sg_scenarios.json"));
+        assertEquals(12, eval.passed());
+        assertEquals(12, eval.total());
+    }
+
     private static final class MutableClock extends Clock {
         private Instant current;
 

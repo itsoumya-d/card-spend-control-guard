@@ -4,13 +4,15 @@
       "id": "sg_pdpc_obligations",
       "country": "SG",
       "url": "https://www.pdpc.gov.sg/data-protection-obligations",
-      "sha256": "db05fd1f0076fa2c6de2c189d93e201738d8ab803b943383a101f2ac0a5fd56f"
+      "sha256": "db05fd1f0076fa2c6de2c189d93e201738d8ab803b943383a101f2ac0a5fd56f",
+      "checked_on": "2026-12-08"
     },
     {
       "id": "sg_pdpc_breach_report",
       "country": "SG",
       "url": "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach",
-      "sha256": "b2c1110b221d20766f54f5cc3bf1c8306df40ef47ef6dfbe9e4fa49da1456eb7"
+      "sha256": "b2c1110b221d20766f54f5cc3bf1c8306df40ef47ef6dfbe9e4fa49da1456eb7",
+      "checked_on": "2026-12-08"
     },
     {
       "id": "iso_4217_minor_units",
