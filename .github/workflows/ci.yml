@@ -20,6 +20,8 @@ jobs:
         run: mvn -B test
       - name: Run benchmark suite
         run: java -cp target/classes io.spendguard.BenchmarkRunner packs
+      - name: Run Singapore fixed eval suite
+        run: java -cp target/classes io.spendguard.BenchmarkRunner packs evals/sg_scenarios.json
 
   python-watcher-tests:
     runs-on: ubuntu-latest

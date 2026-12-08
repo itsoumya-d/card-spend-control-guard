@@ -1,0 +1,106 @@
+{
+  "suite": "sg-country-pack-eval-v1",
+  "checked_on": "2026-12-08",
+  "cases": [
+    {
+      "id": "sg_case_01_currency_sgd",
+      "kind": "RULE_VALUE",
+      "ruleId": "sg_currency_sgd",
+      "field": "numericCode",
+      "expectedLong": 702,
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+    },
+    {
+      "id": "sg_case_02_default_stock_exact_5000_sgd",
+      "kind": "ISSUE",
+      "amountMinor": 500000,
+      "expected": "APPROVED",
+      "source_url": "https://sso.agc.gov.sg/Act/PSA2019?ProvIds=P12-#pr24-"
+    },
+    {
+      "id": "sg_case_03_default_stock_over_5000_sgd",
+      "kind": "ISSUE",
+      "amountMinor": 500001,
+      "expected": "REJECTED",
+      "source_url": "https://sso.agc.gov.sg/Act/PSA2019?ProvIds=P12-#pr24-"
+    },
+    {
+      "id": "sg_case_04_enhanced_stock_20000_sgd",
+      "kind": "RULE_VALUE",
+      "ruleId": "sg_psr_reg18_emoney_caps",
+      "field": "enhancedStockCapMinor",
+      "expectedLong": 2000000,
+      "source_url": "https://sso.agc.gov.sg/SL/PSA2019-RG2?DocDate=20251216"
+    },
+    {
+      "id": "sg_case_05_enhanced_flow_100000_sgd",
+      "kind": "RULE_VALUE",
+      "ruleId": "sg_psr_reg18_emoney_caps",
+      "field": "enhancedFlowCapMinor",
+      "expectedLong": 10000000,
+      "source_url": "https://sso.agc.gov.sg/SL/PSA2019-RG2?DocDate=20251216"
+    },
+    {
+      "id": "sg_case_06_single_txn_at_cap_5000_sgd",
+      "kind": "AUTHORIZE",
+      "amountMinor": 500000,
+      "currency": "SGD",
+      "channel": "POS_CHIP",
+      "mcc": "5411",
+      "expected": "APPROVED",
+      "source_url": "https://sso.agc.gov.sg/SL/PSA2019-RG2?DocDate=20251216"
+    },
+    {
+      "id": "sg_case_07_single_txn_over_cap",
+      "kind": "AUTHORIZE",
+      "amountMinor": 500001,
+      "currency": "SGD",
+      "channel": "ECOM",
+      "mcc": "5411",
+      "expected": "SINGLE_TXN_CAP_EXCEEDED",
+      "source_url": "https://sso.agc.gov.sg/SL/PSA2019-RG2?DocDate=20251216"
+    },
+    {
+      "id": "sg_case_08_currency_usd_rejected",
+      "kind": "AUTHORIZE",
+      "amountMinor": 1000,
+      "currency": "USD",
+      "channel": "ECOM",
+      "mcc": "5411",
+      "expected": "CURRENCY_MISMATCH",
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+    },
+    {
+      "id": "sg_case_09_pdpc_499_not_scale_notifiable",
+      "kind": "PDPC_BREACH",
+      "affectedIndividuals": 499,
+      "significantHarm": 0,
+      "expected": "NOT_NOTIFIABLE",
+      "source_url": "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach"
+    },
+    {
+      "id": "sg_case_10_pdpc_500_exact_notifiable",
+      "kind": "PDPC_BREACH",
+      "affectedIndividuals": 500,
+      "significantHarm": 0,
+      "expected": "NOTIFIABLE_3_DAYS",
+      "source_url": "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach"
+    },
+    {
+      "id": "sg_case_11_pdpc_700_exfiltration_example",
+      "kind": "PDPC_BREACH",
+      "affectedIndividuals": 700,
+      "significantHarm": 0,
+      "expected": "NOTIFIABLE_3_DAYS",
+      "source_url": "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach"
+    },
+    {
+      "id": "sg_case_12_pdpc_credit_card_harm_trigger",
+      "kind": "PDPC_BREACH",
+      "affectedIndividuals": 1,
+      "significantHarm": 1,
+      "expected": "NOTIFIABLE_3_DAYS",
+      "source_url": "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach"
+    }
+  ]
+}

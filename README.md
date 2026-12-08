@@ -12,7 +12,7 @@ Card issuing and spend-control APIs face three recurring failure modes:
 
 ## Jurisdiction Rule Packs (Data)
 
-Rules as of `2026-12-07`. Not legal or tax advice - check the official source.
+Rules as of `2026-12-08`. Not legal or tax advice - check the official source.
 
 | Pack | Currency | Default Stock Cap (minor) | Enhanced Stock / Flow Cap (minor) | Single Txn Cap (minor) | Small-Invoice Cap (minor) | Breach Notify SLA | Source Lock IDs |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -21,14 +21,17 @@ Rules as of `2026-12-07`. Not legal or tax advice - check the official source.
 | `packs/sg/rules.json` | `SGD` | `500000` (SGD 5,000) | `2000000` / `10000000` (SGD 20,000 / 100,000) | `500000` (SGD 5,000) | — | 3 days / 500 affected | `sg_pdpc_obligations`, `sg_pdpc_breach_report`, `iso_4217_minor_units` |
 | `packs/default/rules.json` | `USD` | `1000000` (USD 10,000) | `2500000` / `12000000` (USD 25,000 / 120,000) | `250000` (USD 2,500) | — | 30 days / 1,000 affected | `ietf_rfc9562_uuid`, `iso_4217_minor_units` |
 
-### Strict Country Selection & Germany Coverage
+### Strict Country Selection, Germany, India & Singapore Coverage
 
-- `CountryPolicy.loadStrict("DE", Path.of("packs"))` requires an exact matching jurisdiction file and throws `IllegalArgumentException` for blank or unknown country codes (no silent default fallback).
+- `CountryPolicy.loadStrict("SG", Path.of("packs"))` (alongside `DE` and `IN`) requires an exact matching jurisdiction file and throws `IllegalArgumentException` for blank or unknown country codes (no silent default fallback).
+- Singapore (`SG`) declarative provenance rules and fixed evals (`evals/sg_scenarios.json`) verify Payment Services Regulations 2019 Reg 18(1) & 18(2) enhanced personal e-money caps (`SGD 20,000` / `2,000,000` cents stock and `SGD 100,000` / `10,000,000` cents 12-month flow; default `SGD 5,000` / `SGD 30,000`), PDPC `3`-calendar-day & `500`-individual breach triggers, and ISO 4217 `SGD` (`702`, exponent `2`): `0 / 4` SG `RuleSpec`s (`0 / 12` SG eval cases) before -> `4 / 4` SG `RuleSpec`s and `12 / 12` SG eval cases passing after (`java -cp target/classes io.spendguard.BenchmarkRunner packs evals/sg_scenarios.json`).
 - Germany (`DE`) tests in `CardSpendGuardTest` verify KWG § 25i simplified e-money limits, GwG § 10 CDD thresholds, BDSG § 65 breach notification SLA, UStDV § 33 simplified invoice cap, and ISO 4217 EUR minor units (`0 / 5` before -> `5 / 5` passing after).
 - India (`IN`) tests verify RBI Master Direction Small PPI (`INR 10,000` = `1,000,000` paise stock / `INR 1,20,000` FY load) and Full-KYC PPI (`INR 2,00,000` = `20,000,000` paise), RBI contactless PoS AFA threshold (`INR 5,000` = `500,000` paise), CERT-In 70B `6`h incident SLA & `180`-day log retention, and strict unit/schema pack validation (`0 / 5` malformed packs refused before -> `5 / 5` refused after via `mvn -B test`).
 
 ### Not covered yet
 
+- Singapore IRAS GST simplified tax-invoice SGD threshold (official `iras.gov.sg` page timed out during verification, so `smallInvoiceCapMinor` remains `0` in `packs/sg/rules.json`).
+- MAS Circular conditions for upgrading a personal e-wallet from `SGD 5,000 / 30,000` to `SGD 20,000 / 100,000` anti-scam controls (`mas.gov.sg` in maintenance mode when checked).
 - India RBI recurring card e-mandate AFA exemption limit modifications and UPI Lite / UPI wallet channel caps, and Digital Personal Data Protection Act (DPDP) penalty slabs not read verbatim in official circular PDFs.
 - RBI PPI monthly vs per-transaction outward cross-border cap enforcement as a separate transaction channel (`in_rbi_ppi_limits` documents `1,000,000` / `5,000,000` paise values only).
 
@@ -43,6 +46,7 @@ Run locally with OpenJDK 17 and Apache Maven 3.10:
 ```bash
 mvn -B test
 java -cp target/classes io.spendguard.BenchmarkRunner packs
+java -cp target/classes io.spendguard.BenchmarkRunner packs evals/sg_scenarios.json
 python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
 

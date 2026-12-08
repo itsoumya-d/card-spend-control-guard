@@ -1,8 +1,13 @@
 package io.spendguard;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
@@ -15,8 +20,18 @@ public final class BenchmarkRunner {
             int guardedPassed,
             int guardedTotal) {}
 
+    public record EvalResult(int passed, int total) {}
+
     public static void main(String[] args) {
         Path packs = args.length > 0 ? Path.of(args[0]) : Path.of("packs");
+        if (args.length > 1) {
+            EvalResult eval = runSgEval(packs, Path.of(args[1]));
+            System.out.printf("sg_eval_passed=%d/%d%n", eval.passed(), eval.total());
+            if (eval.passed() != eval.total()) {
+                System.exit(1);
+            }
+            return;
+        }
         Result res = runSuite(packs);
         System.out.printf(
                 "ops=%d elapsed_ms=%d ledger_residual=%d guarded=%d/%d%n",
@@ -28,6 +43,88 @@ public final class BenchmarkRunner {
         if (res.ledgerResidualMinor() != 0L || res.guardedPassed() != res.guardedTotal()) {
             System.exit(1);
         }
+    }
+
+    public static String assessPdpcBreach(
+            CountryPolicy policy, int affectedIndividuals, boolean significantHarm) {
+        if (significantHarm || affectedIndividuals >= policy.pdpcAffectedThreshold()) {
+            return "NOTIFIABLE_" + policy.pdpcBreachNotifyDays() + "_DAYS";
+        }
+        return "NOT_NOTIFIABLE";
+    }
+
+    @SuppressWarnings("unchecked")
+    public static EvalResult runSgEval(Path packsDir, Path evalFile) {
+        CountryPolicy sg = CountryPolicy.loadStrict("SG", packsDir);
+        try {
+            Map<String, Object> root = MiniJson.parseObject(Files.readString(evalFile, StandardCharsets.UTF_8));
+            List<Map<String, Object>> cases = (List<Map<String, Object>>) root.get("cases");
+            if (cases == null || cases.isEmpty()) {
+                throw new IllegalStateException("Eval suite has no cases: " + evalFile);
+            }
+            int passed = 0;
+            for (int i = 0; i < cases.size(); i++) {
+                if (evaluateSgCase(sg, cases.get(i), i)) {
+                    passed++;
+                }
+            }
+            return new EvalResult(passed, cases.size());
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed to read eval file: " + evalFile, ex);
+        }
+    }
+
+    private static boolean evaluateSgCase(CountryPolicy sg, Map<String, Object> row, int idx) {
+        String kind = String.valueOf(row.get("kind"));
+        return switch (kind) {
+            case "RULE_VALUE" -> evaluateRuleValue(sg, row);
+            case "ISSUE" -> evaluateIssueCase(sg, ((Long) row.get("amountMinor")), String.valueOf(row.get("expected")), idx);
+            case "AUTHORIZE" -> evaluateAuthCase(sg, row, idx);
+            case "PDPC_BREACH" -> String.valueOf(row.get("expected")).equals(
+                    assessPdpcBreach(
+                            sg,
+                            ((Long) row.get("affectedIndividuals")).intValue(),
+                            ((Long) row.get("significantHarm")) > 0L));
+            default -> false;
+        };
+    }
+
+    private static boolean evaluateRuleValue(CountryPolicy sg, Map<String, Object> row) {
+        String ruleId = String.valueOf(row.get("ruleId"));
+        String field = String.valueOf(row.get("field"));
+        Long expected = (Long) row.get("expectedLong");
+        return sg.rules().stream()
+                .filter(r -> ruleId.equals(r.id()))
+                .findFirst()
+                .map(r -> expected.equals(r.values().get(field)))
+                .orElse(false);
+    }
+
+    private static boolean evaluateIssueCase(
+            CountryPolicy sg, long amountMinor, String expected, int idx) {
+        CardSpendGuardEngine engine = new CardSpendGuardEngine(sg, new DoubleEntryLedger(), Clock.systemUTC());
+        try {
+            engine.issueCard("eval-card-" + idx, "eval-fund-" + idx, amountMinor, EnumSet.allOf(SpendChannel.class));
+            return "APPROVED".equals(expected);
+        } catch (IllegalArgumentException rejected) {
+            return "REJECTED".equals(expected);
+        }
+    }
+
+    private static boolean evaluateAuthCase(CountryPolicy sg, Map<String, Object> row, int idx) {
+        DoubleEntryLedger ledger = new DoubleEntryLedger();
+        CardSpendGuardEngine engine = new CardSpendGuardEngine(sg, ledger, Clock.systemUTC());
+        engine.issueCard("eval-auth-" + idx, "eval-afund-" + idx, sg.defaultStockCapMinor(), EnumSet.allOf(SpendChannel.class));
+        AuthorizationDecision d = engine.authorize(new AuthorizationRequest(
+                "eval-u-" + idx,
+                "eval-auth-" + idx,
+                "m-eval",
+                (Long) row.get("amountMinor"),
+                String.valueOf(row.get("currency")),
+                SpendChannel.valueOf(String.valueOf(row.get("channel"))),
+                String.valueOf(row.get("mcc")),
+                "SG"));
+        return String.valueOf(row.get("expected")).equals(d.reasonCode()) && ledger.netSystemSum() == 0L;
     }
 
     public static Result runSuite(Path packsDir) {

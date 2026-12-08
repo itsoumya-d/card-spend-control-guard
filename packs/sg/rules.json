@@ -7,6 +7,7 @@
   "annualFlowCapMinor": 3000000,
   "enhancedFlowCapMinor": 10000000,
   "singleTxnCapMinor": 500000,
+  "smallInvoiceCapMinor": 0,
   "pdpcBreachNotifyDays": 3,
   "pdpcAffectedThreshold": 500,
   "idempotencyRetentionHours": 72,
@@ -23,8 +24,54 @@
     "4829"
   ],
   "officialSources": [
-    "https://www.pdpc.gov.sg/data-protection-obligations",
+    "https://sso.agc.gov.sg/SL/PSA2019-RG2?DocDate=20251216",
+    "https://sso.agc.gov.sg/Act/PSA2019?ProvIds=P12-#pr24-",
     "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach",
+    "https://www.pdpc.gov.sg/data-protection-obligations",
     "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+  ],
+  "rules": [
+    {
+      "id": "sg_currency_sgd",
+      "decides": "ISO 4217 currency code and minor unit exponent (cents) for Singapore",
+      "values": {
+        "currency": "SGD",
+        "numericCode": 702,
+        "minorUnitExponent": 2
+      },
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "sg_psr_reg18_emoney_caps",
+      "decides": "Personal payment account e-money prescribed stock cap (SGD 20,000) and rolling 12-month flow cap (SGD 100,000) under Payment Services Regulations 2019 Reg 18(1) and 18(2) and PS Act Sec 24",
+      "values": {
+        "defaultStockCapMinor": 500000,
+        "enhancedStockCapMinor": 2000000,
+        "annualFlowCapMinor": 3000000,
+        "enhancedFlowCapMinor": 10000000
+      },
+      "source_url": "https://sso.agc.gov.sg/SL/PSA2019-RG2?DocDate=20251216",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "sg_pdpc_breach_notify",
+      "decides": "PDPC notifiable data breach triggers (significant scale >= 500 individuals or significant harm such as credit card details) and 3-calendar-day notification deadline",
+      "values": {
+        "notifyDays": 3,
+        "affectedThreshold": 500
+      },
+      "source_url": "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "sg_pdpc_accountability",
+      "decides": "PDPC Accountability Obligation requiring designated Data Protection Officer public business contact info and retention policy enforcement",
+      "values": {
+        "idempotencyRetentionHours": 72
+      },
+      "source_url": "https://www.pdpc.gov.sg/data-protection-obligations",
+      "checked_on": "2026-12-08"
+    }
   ]
 }
