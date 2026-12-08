@@ -63,3 +63,9 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 - Daily scheduled workflow (`.github/workflows/watch.yml`) runs `python3 scripts/watch.py --lock sources.lock.json` at `06:00 UTC`.
 - Rule packs (`packs/<country>/rules.json`) are never edited automatically: any official source digest change opens a human-review issue for engineer approval before editing rules.
 - Reusable agent instructions live in [`skills/spend-control-audit/SKILL.md`](skills/spend-control-audit/SKILL.md).
+
+## Integration with entity-embed-eval
+
+- Together, `entity-embed-eval` and `card-spend-control-guard` score financial/spend entities with calibrated embeddings and gate settlement on double-entry zero-sum card ledger checks via `BenchmarkRunner` (`baseline=5/12 -> gated=12/12`, `rows_in = 7 out + 5 rejected`).
+- Run end-to-end from a sibling `entity-embed-eval` checkout: `python3 integrations/card-spend-control-guard/example.py --guard-dir=/path/to/card-spend-control-guard`
+- Adapter, fixtures, and 6 integration tests live in `entity-embed-eval` under `integrations/card-spend-control-guard/`.
