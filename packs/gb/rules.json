@@ -1,0 +1,75 @@
+{
+  "country": "GB",
+  "currency": "GBP",
+  "minorUnitExponent": 2,
+  "defaultStockCapMinor": 15000,
+  "enhancedStockCapMinor": 15000,
+  "annualFlowCapMinor": 15000,
+  "enhancedFlowCapMinor": 15000,
+  "singleTxnCapMinor": 5000,
+  "smallInvoiceCapMinor": 25000,
+  "pdpcBreachNotifyDays": 3,
+  "pdpcAffectedThreshold": 1,
+  "idempotencyRetentionHours": 72,
+  "allowedChannels": [
+    "ECOM",
+    "POS_CHIP",
+    "POS_CONTACTLESS",
+    "ATM_WITHDRAWAL",
+    "MOBILE_WALLETS"
+  ],
+  "blockedMccs": [
+    "7995",
+    "4829"
+  ],
+  "officialSources": [
+    "https://www.legislation.gov.uk/uksi/2017/692/regulation/38",
+    "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021",
+    "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/",
+    "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+  ],
+  "rules": [
+    {
+      "id": "gb_currency_gbp",
+      "decides": "ISO 4217 currency code and minor unit exponent (pence) for the United Kingdom",
+      "values": {
+        "currency": "GBP",
+        "numericCode": 826,
+        "minorUnitExponent": 2
+      },
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "gb_mlr2017_reg38_emoney_sdd",
+      "decides": "Simplified customer due diligence limits for electronic money (GBP 150 max stored, GBP 150 monthly payment cap, GBP 50 cash or remote redemption cap) under MLR 2017 Reg 38 as amended by SI 2026/621",
+      "values": {
+        "maxStoredMinor": 15000,
+        "monthlyPaymentCapMinor": 15000,
+        "remoteOrCashRedemptionCapMinor": 5000
+      },
+      "source_url": "https://www.legislation.gov.uk/uksi/2017/692/regulation/38",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "gb_ico_uk_gdpr_breach_notify",
+      "decides": "ICO UK GDPR personal data breach reporting deadline (72 hours / 3 days where likely risk to rights and freedoms exists)",
+      "values": {
+        "notifyHours": 72,
+        "notifyDays": 3
+      },
+      "source_url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "gb_hmrc_vat_simplified_invoice",
+      "decides": "HMRC VAT Notice 700/21 Section 4.4 retailer simplified VAT invoice cap (GBP 250 incl. VAT) and 6-year VAT record retention",
+      "values": {
+        "smallInvoiceCapMinor": 25000,
+        "vatRecordRetentionYears": 6
+      },
+      "source_url": "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021",
+      "checked_on": "2026-12-08"
+    }
+  ]
+}

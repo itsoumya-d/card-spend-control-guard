@@ -22,6 +22,8 @@ jobs:
         run: java -cp target/classes io.spendguard.BenchmarkRunner packs
       - name: Run Singapore fixed eval suite
         run: java -cp target/classes io.spendguard.BenchmarkRunner packs evals/sg_scenarios.json
+      - name: Run United Kingdom fixed eval suite
+        run: java -cp target/classes io.spendguard.BenchmarkRunner packs evals/gb_scenarios.json
 
   python-watcher-tests:
     runs-on: ubuntu-latest

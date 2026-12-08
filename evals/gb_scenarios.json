@@ -1,0 +1,107 @@
+{
+  "suite": "gb-country-pack-eval-v1",
+  "country": "GB",
+  "checked_on": "2026-12-08",
+  "cases": [
+    {
+      "id": "gb_case_01_currency_gbp",
+      "kind": "RULE_VALUE",
+      "ruleId": "gb_currency_gbp",
+      "field": "numericCode",
+      "expectedLong": 826,
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+    },
+    {
+      "id": "gb_case_02_default_stock_exact_150_gbp",
+      "kind": "ISSUE",
+      "amountMinor": 15000,
+      "expected": "APPROVED",
+      "source_url": "https://www.legislation.gov.uk/uksi/2017/692/regulation/38"
+    },
+    {
+      "id": "gb_case_03_default_stock_over_150_gbp",
+      "kind": "ISSUE",
+      "amountMinor": 15001,
+      "expected": "REJECTED",
+      "source_url": "https://www.legislation.gov.uk/uksi/2017/692/regulation/38"
+    },
+    {
+      "id": "gb_case_04_mlr_reg38_monthly_flow_150_gbp",
+      "kind": "RULE_VALUE",
+      "ruleId": "gb_mlr2017_reg38_emoney_sdd",
+      "field": "monthlyPaymentCapMinor",
+      "expectedLong": 15000,
+      "source_url": "https://www.legislation.gov.uk/uksi/2017/692/regulation/38"
+    },
+    {
+      "id": "gb_case_05_mlr_reg38_remote_cap_50_gbp",
+      "kind": "RULE_VALUE",
+      "ruleId": "gb_mlr2017_reg38_emoney_sdd",
+      "field": "remoteOrCashRedemptionCapMinor",
+      "expectedLong": 5000,
+      "source_url": "https://www.legislation.gov.uk/uksi/2017/692/regulation/38"
+    },
+    {
+      "id": "gb_case_06_single_txn_at_50_gbp",
+      "kind": "AUTHORIZE",
+      "amountMinor": 5000,
+      "currency": "GBP",
+      "channel": "ECOM",
+      "mcc": "5411",
+      "expected": "APPROVED",
+      "source_url": "https://www.legislation.gov.uk/uksi/2017/692/regulation/38"
+    },
+    {
+      "id": "gb_case_07_single_txn_over_50_gbp",
+      "kind": "AUTHORIZE",
+      "amountMinor": 5001,
+      "currency": "GBP",
+      "channel": "ECOM",
+      "mcc": "5411",
+      "expected": "SINGLE_TXN_CAP_EXCEEDED",
+      "source_url": "https://www.legislation.gov.uk/uksi/2017/692/regulation/38"
+    },
+    {
+      "id": "gb_case_08_currency_eur_rejected",
+      "kind": "AUTHORIZE",
+      "amountMinor": 1000,
+      "currency": "EUR",
+      "channel": "POS_CHIP",
+      "mcc": "5411",
+      "expected": "CURRENCY_MISMATCH",
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+    },
+    {
+      "id": "gb_case_09_hmrc_simplified_invoice_250_gbp",
+      "kind": "RULE_VALUE",
+      "ruleId": "gb_hmrc_vat_simplified_invoice",
+      "field": "smallInvoiceCapMinor",
+      "expectedLong": 25000,
+      "source_url": "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021"
+    },
+    {
+      "id": "gb_case_10_hmrc_vat_record_retention_6y",
+      "kind": "RULE_VALUE",
+      "ruleId": "gb_hmrc_vat_simplified_invoice",
+      "field": "vatRecordRetentionYears",
+      "expectedLong": 6,
+      "source_url": "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021"
+    },
+    {
+      "id": "gb_case_11_ico_breach_notify_72h",
+      "kind": "RULE_VALUE",
+      "ruleId": "gb_ico_uk_gdpr_breach_notify",
+      "field": "notifyHours",
+      "expectedLong": 72,
+      "source_url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/"
+    },
+    {
+      "id": "gb_case_12_ico_risk_threshold_notifiable",
+      "kind": "PDPC_BREACH",
+      "affectedIndividuals": 1,
+      "significantHarm": 1,
+      "expected": "NOTIFIABLE_3_DAYS",
+      "source_url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/"
+    }
+  ]
+}
