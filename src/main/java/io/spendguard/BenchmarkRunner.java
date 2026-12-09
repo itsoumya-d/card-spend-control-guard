@@ -26,9 +26,20 @@ public final class BenchmarkRunner {
         Path packs = args.length > 0 ? Path.of(args[0]) : Path.of("packs");
         if (args.length > 1) {
             Path evalPath = Path.of(args[1]);
+            long evalStartNs = System.nanoTime();
             String country = detectEvalCountry(evalPath);
             EvalResult eval = runCountryEval(country, packs, evalPath);
-            System.out.printf("%s_eval_passed=%d/%d%n", country.toLowerCase(java.util.Locale.ROOT), eval.passed(), eval.total());
+            long evalElapsedMs = (System.nanoTime() - evalStartNs) / 1_000_000L;
+            int rowsRejected = eval.total() - eval.passed();
+            System.out.printf(
+                    "%s_eval_passed=%d/%d rows_in=%d rows_out=%d rows_rejected=%d elapsed_ms=%d%n",
+                    country.toLowerCase(java.util.Locale.ROOT),
+                    eval.passed(),
+                    eval.total(),
+                    eval.total(),
+                    eval.passed(),
+                    rowsRejected,
+                    evalElapsedMs);
             if (eval.passed() != eval.total()) {
                 System.exit(1);
             }

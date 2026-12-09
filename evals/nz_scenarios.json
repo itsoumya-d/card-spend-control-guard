@@ -1,0 +1,19 @@
+{
+  "suite": "nz-country-pack-eval-v1",
+  "country": "NZ",
+  "checked_on": "2026-12-09",
+  "cases": [
+    {"id": "nz_case_01_currency_nzd", "kind": "RULE_VALUE", "ruleId": "nz_currency_nzd", "field": "numericCode", "expectedLong": 554, "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"},
+    {"id": "nz_case_02_cash_svi_under_1000_nzd", "kind": "ISSUE", "amountMinor": 99999, "expected": "APPROVED", "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf"},
+    {"id": "nz_case_03_cash_svi_at_1000_nzd", "kind": "ISSUE", "amountMinor": 100000, "expected": "REJECTED", "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf"},
+    {"id": "nz_case_04_noncash_svi_under_5000_nzd", "kind": "RULE_VALUE", "ruleId": "nz_dia_svi_reg15", "field": "nonCashRedeemableMaxExemptMinor", "expectedLong": 499999, "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf"},
+    {"id": "nz_case_05_svi_reload_under_10000_nzd", "kind": "RULE_VALUE", "ruleId": "nz_dia_svi_reg15", "field": "annualReloadMaxExemptMinor", "expectedLong": 999999, "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf"},
+    {"id": "nz_case_06_wire_ptr_under_1000_nzd", "kind": "AUTHORIZE", "amountMinor": 99999, "currency": "NZD", "channel": "ECOM", "mcc": "5411", "expected": "APPROVED", "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2024/$file/New-AMLCFT-regulations-for-money-remitters-relating-to-wire-transfers-prescribed-transactions-suspicious-activity-reporting.pdf"},
+    {"id": "nz_case_07_wire_ptr_at_1000_nzd", "kind": "AUTHORIZE", "amountMinor": 100000, "currency": "NZD", "channel": "ECOM", "mcc": "5411", "expected": "SINGLE_TXN_CAP_EXCEEDED", "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2024/$file/New-AMLCFT-regulations-for-money-remitters-relating-to-wire-transfers-prescribed-transactions-suspicious-activity-reporting.pdf"},
+    {"id": "nz_case_08_large_cash_ptr_10000_nzd", "kind": "RULE_VALUE", "ruleId": "nz_dia_ptr_thresholds", "field": "largeCashPtrTriggerMinor", "expectedLong": 1000000, "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2024/$file/New-AMLCFT-regulations-for-money-remitters-relating-to-wire-transfers-prescribed-transactions-suspicious-activity-reporting.pdf"},
+    {"id": "nz_case_09_currency_aud_rejected", "kind": "AUTHORIZE", "amountMinor": 1000, "currency": "AUD", "channel": "POS_CHIP", "mcc": "5411", "expected": "CURRENCY_MISMATCH", "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"},
+    {"id": "nz_case_10_ird_simplified_supply_200_nzd", "kind": "RULE_VALUE", "ruleId": "nz_ird_taxable_supply_info", "field": "smallInvoiceCapMinor", "expectedLong": 20000, "source_url": "https://www.ird.govt.nz/gst/tax-invoices-for-gst/how-taxable-supply-information-for-gst-works"},
+    {"id": "nz_case_11_ird_record_retention_7y", "kind": "RULE_VALUE", "ruleId": "nz_ird_record_keeping", "field": "taxRecordRetentionYears", "expectedLong": 7, "source_url": "https://www.ird.govt.nz/managing-my-tax/record-keeping"},
+    {"id": "nz_case_12_opc_serious_harm_72h", "kind": "PDPC_BREACH", "affectedIndividuals": 1, "significantHarm": 1, "expected": "NOTIFIABLE_3_DAYS", "source_url": "https://www.privacy.org.nz/responsibilities/privacy-breaches/notify-us/"}
+  ]
+}

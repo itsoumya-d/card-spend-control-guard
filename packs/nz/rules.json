@@ -1,0 +1,97 @@
+{
+  "country": "NZ",
+  "currency": "NZD",
+  "minorUnitExponent": 2,
+  "defaultStockCapMinor": 99999,
+  "enhancedStockCapMinor": 499999,
+  "annualFlowCapMinor": 999999,
+  "enhancedFlowCapMinor": 999999,
+  "singleTxnCapMinor": 99999,
+  "smallInvoiceCapMinor": 20000,
+  "pdpcBreachNotifyDays": 3,
+  "pdpcAffectedThreshold": 1,
+  "idempotencyRetentionHours": 72,
+  "allowedChannels": [
+    "ECOM",
+    "POS_CHIP",
+    "POS_CONTACTLESS",
+    "ATM_WITHDRAWAL",
+    "MOBILE_WALLETS"
+  ],
+  "blockedMccs": [
+    "7995",
+    "4829"
+  ],
+  "officialSources": [
+    "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf",
+    "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2024/$file/New-AMLCFT-regulations-for-money-remitters-relating-to-wire-transfers-prescribed-transactions-suspicious-activity-reporting.pdf",
+    "https://www.ird.govt.nz/gst/tax-invoices-for-gst/how-taxable-supply-information-for-gst-works",
+    "https://www.ird.govt.nz/managing-my-tax/record-keeping",
+    "https://www.privacy.org.nz/responsibilities/privacy-breaches/notify-us/",
+    "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml"
+  ],
+  "rules": [
+    {
+      "id": "nz_currency_nzd",
+      "decides": "ISO 4217 currency code and minor unit exponent (cents) for New Zealand",
+      "values": {
+        "currency": "NZD",
+        "numericCode": 554,
+        "minorUnitExponent": 2
+      },
+      "source_url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_dia_svi_reg15",
+      "decides": "AML/CFT Stored Value Instrument exemption thresholds (Reg 15 Exemptions/Definitions Regs 2011): < NZD 1,000 cash-redeemable, < NZD 5,000 non-cash, < NZD 10,000 consecutive 12-month reload",
+      "values": {
+        "cashRedeemableMaxExemptMinor": 99999,
+        "nonCashRedeemableMaxExemptMinor": 499999,
+        "annualReloadMaxExemptMinor": 999999
+      },
+      "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_dia_ptr_thresholds",
+      "decides": "Prescribed Transaction Reporting triggers: IFT-PTR >= NZD 1,000 international wire transfer (Reg 6A) and LCT-PTR >= NZD 10,000 physical cash (Reg 9)",
+      "values": {
+        "wireTransferPtrTriggerMinor": 100000,
+        "largeCashPtrTriggerMinor": 1000000
+      },
+      "source_url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2024/$file/New-AMLCFT-regulations-for-money-remitters-relating-to-wire-transfers-prescribed-transactions-suspicious-activity-reporting.pdf",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_ird_taxable_supply_info",
+      "decides": "IRD GST Taxable Supply Information thresholds: NZD 200 or less simplified supply record, > NZD 1,000 buyer identifier required, 28-day request turnaround",
+      "values": {
+        "smallInvoiceCapMinor": 20000,
+        "buyerDetailsThresholdMinor": 100000,
+        "provideWithinDays": 28
+      },
+      "source_url": "https://www.ird.govt.nz/gst/tax-invoices-for-gst/how-taxable-supply-information-for-gst-works",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_ird_record_keeping",
+      "decides": "IRD mandatory retention period (7 years) for cash and electronic sales, purchases, and banking records",
+      "values": {
+        "taxRecordRetentionYears": 7
+      },
+      "source_url": "https://www.ird.govt.nz/managing-my-tax/record-keeping",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_opc_breach_notify",
+      "decides": "OPC Privacy Act 2020 serious-harm privacy breach notification guidance (72 hours / 3 days after awareness via NotifyUs)",
+      "values": {
+        "notifyHours": 72,
+        "notifyDays": 3
+      },
+      "source_url": "https://www.privacy.org.nz/responsibilities/privacy-breaches/notify-us/",
+      "checked_on": "2026-12-09"
+    }
+  ]
+}

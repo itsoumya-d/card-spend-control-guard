@@ -12,19 +12,21 @@ Card issuing and spend-control APIs face three recurring failure modes:
 
 ## Jurisdiction Rule Packs (Data)
 
-Rules as of `2026-12-08`. Not legal or tax advice - check the official source.
+Rules as of `2026-12-09`. Not legal or tax advice - check the official source.
 
 | Pack | Currency | Default Stock Cap (minor) | Enhanced Stock / Flow Cap (minor) | Single Txn Cap (minor) | Small-Invoice Cap (minor) | Breach Notify SLA | Source Lock IDs |
 |---|---|---:|---:|---:|---:|---:|---|
 | `packs/de/rules.json` | `EUR` | `15000` (EUR 150) | `100000` / `1500000` (EUR 1,000 / 15,000) | `5000` (EUR 50) | `25000` (EUR 250) | 3 days / 72h (`§ 65 BDSG`) | `de_kwg_25i`, `de_gwg_10`, `de_bdsg_65`, `de_ustdv_33`, `iso_4217_minor_units` |
 | `packs/gb/rules.json` | `GBP` | `15000` (GBP 150) | `15000` / `15000` (GBP 150) | `5000` (GBP 50) | `25000` (GBP 250) | 3 days / 72h (`ICO UK GDPR`) | `gb_mlr_guidance`, `gb_hmrc_notice_700_21`, `gb_ico_breach_report`, `iso_4217_minor_units` |
 | `packs/in/rules.json` | `INR` | `1000000` (INR 10,000) | `20000000` / `20000000` (INR 2,00,000) | `500000` (INR 5,000) | — | 6 hours (`CERT-In 70B`) | `in_rbi_ppi_md`, `in_rbi_contactless_afa`, `in_cert_in_70b`, `iso_4217_minor_units` |
+| `packs/nz/rules.json` | `NZD` | `99999` (< NZD 1,000) | `499999` / `999999` (< NZD 5,000 / 10,000) | `99999` (< NZD 1,000) | `20000` (NZD 200) | 3 days / 72h (`OPC NotifyUs`) | `nz_dia_svi_guidance`, `nz_dia_wire_ptr`, `nz_ird_tsi`, `nz_ird_record_keeping`, `nz_opc_notify_us`, `iso_4217_minor_units` |
 | `packs/sg/rules.json` | `SGD` | `500000` (SGD 5,000) | `2000000` / `10000000` (SGD 20,000 / 100,000) | `500000` (SGD 5,000) | — | 3 days / 500 affected | `sg_pdpc_obligations`, `sg_pdpc_breach_report`, `iso_4217_minor_units` |
 | `packs/default/rules.json` | `USD` | `1000000` (USD 10,000) | `2500000` / `12000000` (USD 25,000 / 120,000) | `250000` (USD 2,500) | — | 30 days / 1,000 affected | `ietf_rfc9562_uuid`, `iso_4217_minor_units` |
 
-### Strict Country Selection, Germany, India & Singapore Coverage
+### Strict Country Selection, Germany, India, New Zealand & Singapore Coverage
 
-- `CountryPolicy.loadStrict("SG", Path.of("packs"))` (alongside `DE`, `GB`, and `IN`) requires an exact matching jurisdiction file and throws `IllegalArgumentException` for blank or unknown country codes (no silent default fallback).
+- `CountryPolicy.loadStrict("NZ", Path.of("packs"))` (alongside `DE`, `GB`, `IN`, and `SG`) requires an exact matching jurisdiction file and throws `IllegalArgumentException` for blank or unknown country codes (no silent default fallback).
+- New Zealand (`NZ`) declarative rules (`packs/nz/rules.json`) and fixed evals (`evals/nz_scenarios.json`) verify DIA AML/CFT Reg 15 stored-value exemption thresholds (`< NZD 1,000` = `99,999` cents max cash-redeemable SVI, `< NZD 5,000` = `499,999` cents max non-cash SVI, `< NZD 10,000` = `999,999` cents consecutive 12-month reload), DIA PTR triggers (`NZD 1,000` IFT-PTR international wire transfer, `NZD 10,000` LCT-PTR cash), IRD GST Taxable Supply Information thresholds (`NZD 200` / `20,000` cents simplified supply, `NZD 1,000` buyer identifier, `28`-day supply deadline, `7`-year retention), OPC Privacy Act 2020 `72`-hour serious-harm breach reporting, and ISO 4217 `NZD` (`554`, exponent `2`): `0 / 6` NZ `RuleSpec`s (`0 / 12` NZ eval cases) before -> `6 / 6` NZ `RuleSpec`s and `12 / 12` NZ eval cases passing after (`java -cp target/classes io.spendguard.BenchmarkRunner packs evals/nz_scenarios.json`).
 - United Kingdom (`GB`) declarative rules (`packs/gb/rules.json`) and fixed evals (`evals/gb_scenarios.json`) verify MLR 2017 Reg 38 (amended 30.6.2026 by SI 2026/621) simplified e-money limits (`GBP 150` / `15,000` pence max stored and monthly cap; `GBP 50` / `5,000` pence remote/cash redemption cap), HMRC VAT Notice 700/21 Sec 4.4 (`GBP 250` / `25,000` pence simplified VAT invoice cap, `6`-year VAT record retention), ICO UK GDPR `72`-hour breach reporting, and ISO 4217 `GBP` (`826`, exponent `2`): `0 / 4` GB `RuleSpec`s (`0 / 12` GB eval cases) before -> `4 / 4` GB `RuleSpec`s and `12 / 12` GB eval cases passing after (`java -cp target/classes io.spendguard.BenchmarkRunner packs evals/gb_scenarios.json`).
 - Singapore (`SG`) declarative provenance rules and fixed evals (`evals/sg_scenarios.json`) verify Payment Services Regulations 2019 Reg 18(1) & 18(2) enhanced personal e-money caps (`SGD 20,000` / `2,000,000` cents stock and `SGD 100,000` / `10,000,000` cents 12-month flow; default `SGD 5,000` / `SGD 30,000`), PDPC `3`-calendar-day & `500`-individual breach triggers, and ISO 4217 `SGD` (`702`, exponent `2`): `0 / 4` SG `RuleSpec`s (`0 / 12` SG eval cases) before -> `4 / 4` SG `RuleSpec`s and `12 / 12` SG eval cases passing after (`java -cp target/classes io.spendguard.BenchmarkRunner packs evals/sg_scenarios.json`).
 - Germany (`DE`) tests in `CardSpendGuardTest` verify KWG § 25i simplified e-money limits, GwG § 10 CDD thresholds, BDSG § 65 breach notification SLA, UStDV § 33 simplified invoice cap, and ISO 4217 EUR minor units (`0 / 5` before -> `5 / 5` passing after).
@@ -41,6 +43,7 @@ Rules as of `2026-12-08`. Not legal or tax advice - check the official source.
 - German VAT line-item rate validation (`§ 12 UStG` `19%` standard / `7%` reduced rates) and energy-market BDEW/GPKE settlement deadline timers.
 - State-level data protection supervisory authority routing beyond federal `§ 65 BDSG` (private entities report under EU GDPR Art. 33 to their Land supervisory authority).
 - UK FCA/PSR Strong Customer Authentication contactless tap limits (individual/cumulative) and full-CDD electronic money institution balance caps beyond MLR 2017 Reg 38 simplified thresholds (`£150` / `£50`), and HMRC VAT registration/de-registration turnover bands beyond simplified VAT invoices.
+- New Zealand Retail Payment System Act 2022 interchange/surcharging caps, DIA Identity Verification Code of Practice 2026 (IVCOP) non-face-to-face verification steps, and FMA client-money trust rules (not read from primary regulator pages in this pack).
 
 ## Benchmark & Guarded Scenarios
 
@@ -51,6 +54,7 @@ mvn -B test
 java -cp target/classes io.spendguard.BenchmarkRunner packs
 java -cp target/classes io.spendguard.BenchmarkRunner packs evals/sg_scenarios.json
 java -cp target/classes io.spendguard.BenchmarkRunner packs evals/gb_scenarios.json
+java -cp target/classes io.spendguard.BenchmarkRunner packs evals/nz_scenarios.json
 python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
