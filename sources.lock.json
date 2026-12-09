@@ -97,6 +97,41 @@
       "url": "https://www.gov.uk/guidance/money-laundering-regulations-introduction",
       "sha256": "16dda1fb724bae2ac2cc8a3c538d9f5ca323c8c5fb91c54d3addce9067ad94c9",
       "checked_on": "2026-12-08"
+    },
+    {
+      "id": "nz_dia_svi_guidance",
+      "country": "NZ",
+      "url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf",
+      "sha256": "17f62692d41a1915de306a5e0a714ff4bf262b8f347eff2f2ff496084b6304f9",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_dia_wire_ptr",
+      "country": "NZ",
+      "url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2024/$file/New-AMLCFT-regulations-for-money-remitters-relating-to-wire-transfers-prescribed-transactions-suspicious-activity-reporting.pdf",
+      "sha256": "561973026fd7addb252a09d4970395d105b15fbf86610d3097c4f524fb0aaf35",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_ird_tsi",
+      "country": "NZ",
+      "url": "https://www.ird.govt.nz/gst/tax-invoices-for-gst/how-taxable-supply-information-for-gst-works",
+      "sha256": "14e332b1f4143a54c36bbbd87bdc684a1c05d6306ffb4024b5ae28f9538553d6",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_ird_record_keeping",
+      "country": "NZ",
+      "url": "https://www.ird.govt.nz/managing-my-tax/record-keeping",
+      "sha256": "c9d86bfca14667bff8887e566aba9583242546029fb00c2e4d5dd9d156378b32",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "id": "nz_opc_notify_us",
+      "country": "NZ",
+      "url": "https://www.privacy.org.nz/responsibilities/privacy-breaches/notify-us/",
+      "sha256": "62bff7de97d57ac60702daff360528dbf2c7a0d5fe86606aee1404331e92ae3e",
+      "checked_on": "2026-12-09"
     }
   ]
 }

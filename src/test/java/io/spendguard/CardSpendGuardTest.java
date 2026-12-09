@@ -492,6 +492,67 @@ class CardSpendGuardTest {
         assertEquals(12, eval.total());
     }
 
+    @Test
+    void enforcesNewZealandStrictPolicyAndIso4217Nzd() {
+        // Source: https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml
+        CountryPolicy nz = CountryPolicy.loadStrict("NZ", PACKS_DIR);
+        assertEquals("NZ", nz.country());
+        assertEquals("NZD", nz.currency());
+        assertEquals(2, nz.minorUnitExponent());
+        CountryPolicy.RuleSpec ccyRule = nz.rules().stream()
+                .filter(r -> "nz_currency_nzd".equals(r.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(554L, ccyRule.values().get("numericCode"));
+        assertEquals(2L, ccyRule.values().get("minorUnitExponent"));
+        assertThrows(IllegalArgumentException.class, () -> CountryPolicy.loadStrict("ZZ", PACKS_DIR));
+    }
+
+    @Test
+    void enforcesNewZealandDiaSviAndPtrThresholds() {
+        // Sources:
+        // - https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf
+        // - https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2024/$file/New-AMLCFT-regulations-for-money-remitters-relating-to-wire-transfers-prescribed-transactions-suspicious-activity-reporting.pdf
+        CountryPolicy nz = CountryPolicy.loadStrict("nz", PACKS_DIR);
+        CountryPolicy.RuleSpec sviRule = nz.rules().stream()
+                .filter(r -> "nz_dia_svi_reg15".equals(r.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(99_999L, sviRule.values().get("cashRedeemableMaxExemptMinor"));
+        assertEquals(499_999L, sviRule.values().get("nonCashRedeemableMaxExemptMinor"));
+        assertEquals(999_999L, sviRule.values().get("annualReloadMaxExemptMinor"));
+
+        CardSpendGuardEngine engine = new CardSpendGuardEngine(nz, new DoubleEntryLedger(), Clock.systemUTC());
+        engine.issueCard("nz-ok", "nz-f-ok", 99_999L, EnumSet.allOf(SpendChannel.class));
+        assertThrows(IllegalArgumentException.class, () ->
+                engine.issueCard("nz-over", "nz-f-over", 100_000L, EnumSet.allOf(SpendChannel.class)));
+        assertEquals("APPROVED", engine.authorize(
+                new AuthorizationRequest("nz-txn-ok", "nz-ok", "m-nz", 99_999L, "NZD", SpendChannel.ECOM, "5411", "NZ")).reasonCode());
+        assertEquals("SINGLE_TXN_CAP_EXCEEDED", engine.authorize(
+                new AuthorizationRequest("nz-txn-over", "nz-ok", "m-nz", 100_000L, "NZD", SpendChannel.ECOM, "5411", "NZ")).reasonCode());
+    }
+
+    @Test
+    void enforcesNewZealandIrdTaxableSupplyAndOpcBreachNotice() {
+        // Sources:
+        // - https://www.ird.govt.nz/gst/tax-invoices-for-gst/how-taxable-supply-information-for-gst-works
+        // - https://www.ird.govt.nz/managing-my-tax/record-keeping
+        // - https://www.privacy.org.nz/responsibilities/privacy-breaches/notify-us/
+        CountryPolicy nz = CountryPolicy.loadStrict("NZ", PACKS_DIR);
+        assertEquals(20_000L, nz.smallInvoiceCapMinor());
+        assertEquals(3, nz.pdpcBreachNotifyDays());
+        assertTrue(nz.rules().stream().allMatch(rule ->
+                rule.sourceUrl().startsWith("https://") && "2026-12-09".equals(rule.checkedOn())));
+        assertEquals("NOTIFIABLE_3_DAYS", BenchmarkRunner.assessPdpcBreach(nz, 1, true));
+    }
+
+    @Test
+    void runsFixedNewZealandEvalFileTwelveOfTwelve() {
+        BenchmarkRunner.EvalResult eval = BenchmarkRunner.runCountryEval("NZ", PACKS_DIR, Path.of("evals/nz_scenarios.json"));
+        assertEquals(12, eval.passed());
+        assertEquals(12, eval.total());
+    }
+
     private static final class MutableClock extends Clock {
         private Instant current;
 
