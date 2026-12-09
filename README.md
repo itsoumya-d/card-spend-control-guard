@@ -77,3 +77,16 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 - Together, `entity-embed-eval` and `card-spend-control-guard` score financial/spend entities with calibrated embeddings and gate settlement on double-entry zero-sum card ledger checks via `BenchmarkRunner` (`baseline=5/12 -> gated=12/12`, `rows_in = 7 out + 5 rejected`).
 - Run end-to-end from a sibling `entity-embed-eval` checkout: `python3 integrations/card-spend-control-guard/example.py --guard-dir=/path/to/card-spend-control-guard`
 - Adapter, fixtures, and 6 integration tests live in `entity-embed-eval` under `integrations/card-spend-control-guard/`.
+
+## Experimentation Rollout & Auto-Rollback Guard
+
+After this, backend engineers can deterministically bucket regional experiment cohorts in Java and trigger `PROMOTE`, `HOLD`, or `AUTO_ROLLBACK` SLA verdicts from one API call or verification command.
+
+`src/main/java/io/spendguard/ExperimentRolloutEngine.java` hashes `(experimentKey, userId)` using `IdempotencyStore.sha256Hex` in integer basis points (`0..10,000`), enforces country predicates and override allowlists, isolates failing telemetry probes (`failFast` -> `ExperimentDependencyException`), and halts rollouts automatically when error rate or p95 latency breaches thresholds.
+
+Measured on the 12-case rollout benchmark (`mvn -B test -Dtest=ExperimentRolloutTest`, `6/6` tests passing):
+- Baseline (unconditional rollout): **4 / 12 (0.3333)**.
+- Guarded (`ExperimentRolloutEngine`): **12 / 12 (1.0)** (`java -cp target/classes io.spendguard.BenchmarkRunner packs` and `mvn -B test`).
+
+### Limits
+- Evaluates deterministic per-request assignment and batch `RolloutMetricsSnapshot` telemetry in memory rather than running a persistent configuration distribution daemon or distributed metrics aggregator.
