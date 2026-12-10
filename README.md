@@ -90,3 +90,20 @@ Measured on the 12-case rollout benchmark (`mvn -B test -Dtest=ExperimentRollout
 
 ### Limits
 - Evaluates deterministic per-request assignment and batch `RolloutMetricsSnapshot` telemetry in memory rather than running a persistent configuration distribution daemon or distributed metrics aggregator.
+
+## Settlement Capacity Planning & Estimation
+
+After this, backend teams can estimate worker shard counts, retry burst throughput, and balanced minor-unit reserve allocations against strict `CountryPolicy` single-transaction caps with `mvn -B test -Dtest=SettlementCapacityPlannerTest`.
+
+`SettlementCapacityPlanner` (`src/main/java/io/spendguard/SettlementCapacityPlanner.java`) uses integer ceiling throughput math, basis-point retry headroom (`retryHeadroomBps`), N+1 HA spare shards, idempotent reserve posting via `DoubleEntryLedger` + `IdempotencyStore` (`SUM == 0`), and explicit `DependencyUnavailableException` failures on unhealthy or timed-out telemetry probes.
+
+```bash
+mvn -B test -Dtest=SettlementCapacityPlannerTest
+```
+
+Measured on the 12-case capacity planning benchmark and 100-plan property invariant (`SettlementCapacityPlannerTest`):
+- Baseline (unbuffered `peak / workerThroughput`): **0 / 12 (0.0000)** safe plans without saturation headroom.
+- Guarded (`SettlementCapacityPlanner`): **12 / 12 (1.0000)** safe plans (`100` random minor-unit reserves + `100` replays = `100` postings, `netSystemSum == 0`).
+
+### Limits
+- Models single-window synchronous shard capacity and escrow reserve allocations in minor units rather than dynamic autoscaling feedback loops or live Kubernetes cluster scheduling.
