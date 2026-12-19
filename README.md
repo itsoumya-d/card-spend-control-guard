@@ -107,3 +107,14 @@ Measured on the 12-case capacity planning benchmark and 100-plan property invari
 
 ### Limits
 - Models single-window synchronous shard capacity and escrow reserve allocations in minor units rather than dynamic autoscaling feedback loops or live Kubernetes cluster scheduling.
+
+## Cross-Border Payment Gateway Resilience & Security Handshake
+
+After this, payment backend engineers can enforce constant-time HMAC-SHA256 handshakes, timestamp replay windows, corridor circuit breaking (`CLOSED -> OPEN -> HALF_OPEN`), SHA-256 payload-bound idempotency, and double-entry zero-sum accounting in one Java call via `mvn -B test -Dtest=CrossBorderGatewayTest`.
+
+Measured on the 12-case gateway benchmark (`CrossBorderGatewayTest`, `6/6` tests passing):
+- Baseline (unvalidated pass-through): **4 / 12 (`0.3333`)**.
+- Guarded (`CrossBorderGatewayOrchestrator`): **12 / 12 (`1.0000`)** (`50` unique + `50` replayed settlements = `50` postings, `netSystemSum == 0`).
+
+### Limits
+- Executes bank transport callbacks synchronously in memory (`Function<GatewayRequest, TransportStatus>`) without an external Redis/MySQL persistence backing store or mTLS socket client.
