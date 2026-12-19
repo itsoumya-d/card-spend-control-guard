@@ -72,6 +72,20 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 - Rule packs (`packs/<country>/rules.json`) are never edited automatically: any official source digest change opens a human-review issue for engineer approval before editing rules.
 - Reusable agent instructions live in [`skills/spend-control-audit/SKILL.md`](skills/spend-control-audit/SKILL.md).
 
+## How it stays current
+
+- **What is watched**: Every regulatory and ISO URL pinned in `sources.lock.json` (SG PDPC, DE KWG/GwG/BDSG/UStDV, IN RBI/CERT-In, GB HMRC/ICO/MLR, NZ DIA/IRD/OPC, ISO 4217, RFC 9562). `scripts/watch.py` strips HTML markup, hashes normalized text, writes dated diffs (`watch/<country>/<YYYY-MM-DD>.json`) and updates `watch/latest.json` only when text changes.
+- **When it runs & resilience**: `.github/workflows/watch.yml` runs daily at `06:00 UTC` (`schedule`) and on `workflow_dispatch`; transient HTTP/TLS/timeout failures are recorded in `$GITHUB_STEP_SUMMARY` and retried tomorrow with exit code `0` so monitoring never turns CI red.
+- **Runtime freshness warning & human approval**: `RuleFreshnessChecker` (`Asia/Singapore` or explicit timezone, defaulting to `ZoneId.systemDefault()`) compares pack `checkedOn` metadata against `watch/latest.json` at runtime and warns when stale; `packs/<country>/rules.json` is never modified automatically until a human reviews and approves the `Source changed` issue.
+
+```bash
+python3 -m unittest -v tests/test_watch.py && mvn -q test -Dtest=RuleFreshnessCheckerTest
+```
+
+### Limits
+
+- `tests/test_watch.py` verifies HTML diffing, dated watch output, and fail-safe exit code `0` against an offline saved HTML fixture rather than polling live government endpoints in CI.
+
 ## Integration with entity-embed-eval
 
 - Together, `entity-embed-eval` and `card-spend-control-guard` score financial/spend entities with calibrated embeddings and gate settlement on double-entry zero-sum card ledger checks via `BenchmarkRunner` (`baseline=5/12 -> gated=12/12`, `rows_in = 7 out + 5 rejected`).
