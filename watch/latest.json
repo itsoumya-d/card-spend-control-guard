@@ -1,0 +1,57 @@
+{
+  "updated_on": "2026-12-20",
+  "countries": {
+    "DE": {
+      "latest_change_date": "2026-12-20",
+      "url": "https://www.gesetze-im-internet.de/kredwg/__25i.html",
+      "changed_ids": [
+        "de_kwg_25i",
+        "de_gwg_10",
+        "de_bdsg_65",
+        "de_ustdv_33"
+      ]
+    },
+    "DEFAULT": {
+      "latest_change_date": "2026-12-20",
+      "url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+      "changed_ids": [
+        "iso_4217_minor_units",
+        "ietf_rfc9562_uuid"
+      ]
+    },
+    "GB": {
+      "latest_change_date": "2026-12-20",
+      "url": "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021",
+      "changed_ids": [
+        "gb_hmrc_notice_700_21",
+        "gb_mlr_guidance"
+      ]
+    },
+    "IN": {
+      "latest_change_date": "2026-12-20",
+      "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+      "changed_ids": [
+        "in_cert_in_70b"
+      ]
+    },
+    "NZ": {
+      "latest_change_date": "2026-12-20",
+      "url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf",
+      "changed_ids": [
+        "nz_dia_svi_guidance",
+        "nz_dia_wire_ptr",
+        "nz_ird_tsi",
+        "nz_ird_record_keeping",
+        "nz_opc_notify_us"
+      ]
+    },
+    "SG": {
+      "latest_change_date": "2026-12-20",
+      "url": "https://www.pdpc.gov.sg/data-protection-obligations",
+      "changed_ids": [
+        "sg_pdpc_obligations",
+        "sg_pdpc_breach_report"
+      ]
+    }
+  }
+}
