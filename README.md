@@ -132,3 +132,21 @@ Measured on the 12-case gateway benchmark (`CrossBorderGatewayTest`, `6/6` tests
 
 ### Limits
 - Executes bank transport callbacks synchronously in memory (`Function<GatewayRequest, TransportStatus>`) without an external Redis/MySQL persistence backing store or mTLS socket client.
+
+## Operational Solution Impact & Telemetry Ledger
+
+After this, platform engineers can evaluate deployed solution metrics with explicit units, basis-point improvement deltas, and idempotent zero-sum ROI postings via `mvn -B test -Dtest=OperationalImpactTrackerTest`.
+
+`OperationalImpactTracker` (`src/main/java/io/spendguard/OperationalImpactTracker.java`) requires explicit `MetricUnit` (`MS`, `BPS`, `MINOR_CENTS`, `COUNT`, `SECONDS`) on both baseline and observed readings, rejects cross-unit or negative/malformed inputs with `IllegalArgumentException`, raises `ImpactDependencyException` when a telemetry supplier fails, and posts verified savings idempotently into `DoubleEntryLedger` (`netSystemSum() == 0`).
+
+```bash
+mvn -B test -Dtest=OperationalImpactTrackerTest
+java -cp target/classes io.spendguard.OperationalImpactTracker
+```
+
+Measured across the 12 malformed/unit-less bad-input probes (`evaluateInputValidationSuite`):
+- Unguarded baseline: **0 / 12** wrong or unit-less inputs refused.
+- `OperationalImpactTracker`: **12 / 12** bad inputs refused (`6 / 6` JUnit tests passing, `netSystemSum == 0`).
+
+### Limits
+- Evaluates point-in-time before/after scalar metrics and synchronized minor-unit postings in memory; streaming time-series aggregation and statistical hypothesis testing remain external.
