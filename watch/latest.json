@@ -1,5 +1,5 @@
 {
-  "updated_on": "2026-12-22",
+  "updated_on": "2026-12-23",
   "countries": {
     "DE": {
       "latest_change_date": "2026-12-20",
@@ -12,7 +12,7 @@
       ]
     },
     "DEFAULT": {
-      "latest_change_date": "2026-12-22",
+      "latest_change_date": "2026-12-23",
       "url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
       "changed_ids": [
         "iso_4217_minor_units",
@@ -20,7 +20,7 @@
       ]
     },
     "GB": {
-      "latest_change_date": "2026-12-22",
+      "latest_change_date": "2026-12-23",
       "url": "https://www.gov.uk/guidance/record-keeping-for-vat-notice-70021",
       "changed_ids": [
         "gb_hmrc_notice_700_21",
@@ -28,7 +28,7 @@
       ]
     },
     "IN": {
-      "latest_change_date": "2026-12-22",
+      "latest_change_date": "2026-12-23",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156",
       "changed_ids": [
         "in_rbi_ppi_md",
@@ -37,9 +37,10 @@
       ]
     },
     "NZ": {
-      "latest_change_date": "2026-12-22",
-      "url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2024/$file/New-AMLCFT-regulations-for-money-remitters-relating-to-wire-transfers-prescribed-transactions-suspicious-activity-reporting.pdf",
+      "latest_change_date": "2026-12-23",
+      "url": "https://www.dia.govt.nz/diawebsite.nsf/Files/AML-CFT-2025/$file/AMLCFT-Regulations-for-stored-value-instruments-1.pdf",
       "changed_ids": [
+        "nz_dia_svi_guidance",
         "nz_dia_wire_ptr",
         "nz_ird_tsi",
         "nz_ird_record_keeping",
@@ -47,7 +48,7 @@
       ]
     },
     "SG": {
-      "latest_change_date": "2026-12-22",
+      "latest_change_date": "2026-12-23",
       "url": "https://www.pdpc.gov.sg/data-protection-obligations",
       "changed_ids": [
         "sg_pdpc_obligations",
