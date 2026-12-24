@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-24",
+  "country": "DEFAULT",
+  "updates": [
+    {
+      "id": "iso_4217_minor_units",
+      "country": "DEFAULT",
+      "url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+      "old_hash": "33139b438657d1cee116ba737807ea71d19d6de4b90f799a09c56f0cc6a1b0ff",
+      "new_hash": "0df9283e2b85db7382241df59761a946bef9bc6312dee07d9691f992256f0562",
+      "expected_sha256": "33139b438657d1cee116ba737807ea71d19d6de4b90f799a09c56f0cc6a1b0ff",
+      "current_sha256": "0df9283e2b85db7382241df59761a946bef9bc6312dee07d9691f992256f0562",
+      "changed_lines": [
+        "AFGHANISTAN",
+        "Afghani",
+        "AFN",
+        "971",
+        "2",
+        "\u00c5LAND ISLANDS",
+        "Euro",
+        "EUR",
+        "978",
+        "2",
+        "ALBANIA",
+        "Lek",
+        "ALL",
+        "008",
+        "2",
+        "ALGERIA",
+        "Algerian Dinar",
+        "DZD",
+        "012",
+        "2"
+      ]
+    },
+    {
+      "id": "ietf_rfc9562_uuid",
+      "country": "DEFAULT",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9562",
+      "old_hash": "81a1074c196b0ba7fdf84690eae7bedd1b3d727bcdb305ad8c16a4ff65d51d2f",
+      "new_hash": "a34359676317e0c38d8e8d854c38a905d1eae2df1aef9c94dddc33071b0b8628",
+      "expected_sha256": "81a1074c196b0ba7fdf84690eae7bedd1b3d727bcdb305ad8c16a4ff65d51d2f",
+      "current_sha256": "a34359676317e0c38d8e8d854c38a905d1eae2df1aef9c94dddc33071b0b8628",
+      "changed_lines": [
+        "RFC 9562 - Universally Unique IDentifiers (UUIDs)",
+        "Light",
+        "Dark",
+        "Auto",
+        "RFC 9562",
+        "Proposed Standard",
+        "Title",
+        "Universally Unique IDentifiers (UUIDs)",
+        "Document",
+        "Document type",
+        "RFC",
+        "- Proposed Standard",
+        "May 2024",
+        "View errata",
+        "Report errata",
+        "IPR",
+        "Obsoletes RFC 4122",
+        "Was",
+        "draft-ietf-uuidrev-rfc4122bis",
+        "(uuidrev WG)"
+      ]
+    }
+  ]
+}

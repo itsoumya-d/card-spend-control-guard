@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-24",
+  "country": "SG",
+  "updates": [
+    {
+      "id": "sg_pdpc_obligations",
+      "country": "SG",
+      "url": "https://www.pdpc.gov.sg/data-protection-obligations",
+      "old_hash": "db05fd1f0076fa2c6de2c189d93e201738d8ab803b943383a101f2ac0a5fd56f",
+      "new_hash": "eb2d81273a2f406b0def15c257b2b1f142eb549397b8b6b5cd023f86e35aafc2",
+      "expected_sha256": "db05fd1f0076fa2c6de2c189d93e201738d8ab803b943383a101f2ac0a5fd56f",
+      "current_sha256": "eb2d81273a2f406b0def15c257b2b1f142eb549397b8b6b5cd023f86e35aafc2",
+      "changed_lines": [
+        "PDPC | Data Protection Obligations",
+        "Skip to main content",
+        "Home",
+        "Data Protection Obligations",
+        "Data Protection Obligations",
+        "Published on 03 Apr 2023",
+        "Share:",
+        "facebook",
+        "linkedin",
+        "whatsapp",
+        "Share:",
+        "facebook",
+        "linkedin",
+        "whatsapp",
+        "Close cookie message",
+        "Personal Data Protection Commission",
+        "About",
+        "Organisations",
+        "Individuals",
+        "Media & Events"
+      ]
+    },
+    {
+      "id": "sg_pdpc_breach_report",
+      "country": "SG",
+      "url": "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach",
+      "old_hash": "b2c1110b221d20766f54f5cc3bf1c8306df40ef47ef6dfbe9e4fa49da1456eb7",
+      "new_hash": "d0c7f96e21007acc82ae29dddb60a2e4cb11859103248f638c46b20546696648",
+      "expected_sha256": "b2c1110b221d20766f54f5cc3bf1c8306df40ef47ef6dfbe9e4fa49da1456eb7",
+      "current_sha256": "d0c7f96e21007acc82ae29dddb60a2e4cb11859103248f638c46b20546696648",
+      "changed_lines": [
+        "PDPC | Report Your Organisation\u2019s Data Breach",
+        "Skip to main content",
+        "Home",
+        "Organisations",
+        "e-ServicesShow e-Services pages",
+        "Appoint or Update a Data Protection Officer (DPO)",
+        "Search for DPOs in the DPO Registry",
+        "Report Your Organisation\u2019s Data Breach",
+        "How To Check Numbers Against Do Not Call (DNC) Registry",
+        "Report Your Organisation\u2019s Data BreachShow Report Your Organisation\u2019s Data Breach pages",
+        "Self-assessment For Organisations Experiencing Data Breaches",
+        "Before You Report A Data Breach",
+        "Report Your Organisation\u2019s Data Breach",
+        "This guide helps Data Protection Officers (DPOs) assess, manage and report data breaches under the Personal Data Protection Act (PDPA). It explains how to determine if a breach is notifiable, meet the three-day deadline, and report the breach using Personal Data Protection Commission\u2019s (PDPC) required process and the C.A.R.E. framework.",
+        "Published on 22 Apr 2026",
+        "Share:",
+        "facebook",
+        "linkedin",
+        "whatsapp",
+        "Scroll to:Overview: Reporting a Data Breach in Singapore"
+      ]
+    }
+  ]
+}
