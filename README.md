@@ -150,3 +150,21 @@ Measured across the 12 malformed/unit-less bad-input probes (`evaluateInputValid
 
 ### Limits
 - Evaluates point-in-time before/after scalar metrics and synchronized minor-unit postings in memory; streaming time-series aggregation and statistical hypothesis testing remain external.
+
+## Cross-Border FX Conversion & Dual-Currency Settlement
+
+After this, cross-border backend engineers can settle minor-unit FX conversions across two `CountryPolicy` currencies with integer micro-rates (`ratePpm`), TTL/fee checks, SHA-256 idempotency, and zero-sum dual-currency postings using `mvn -B test -Dtest=FxConversionSettlementTest`.
+
+`FxConversionSettlementEngine` (`src/main/java/io/spendguard/FxConversionSettlementEngine.java`) computes fee and destination minor units via `BigInteger` (no `double` arithmetic, no overflow), enforces strict per-country `singleTxnCapMinor` caps on both legs, fails fast with `FxQuoteProviderException` when the quote feed fails or returns `null`, and posts balanced clearing legs (`investor -> fx_clearing`, `fx_fee_revenue`, `fx_clearing -> investor`) inside `DoubleEntryLedger`.
+
+```bash
+mvn -B test -Dtest=FxConversionSettlementTest
+java -cp target/classes io.spendguard.FxConversionSettlementEngine
+```
+
+Measured across the 12-case adversarial control suite (`evaluateControlSuite`):
+- Unguarded baseline: **0 / 12** invalid, expired, over-cap, or failed-provider requests blocked.
+- `FxConversionSettlementEngine`: **12 / 12** blocked (`7 / 7` JUnit tests passing; `100` random `GB -> US` conversions hold `SUM == 0` per currency).
+
+### Limits
+- Executes quote fetches synchronously in memory against a caller-supplied function rather than maintaining persistent settlement queues or live FX market connectivity.
