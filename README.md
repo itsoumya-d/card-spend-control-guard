@@ -168,3 +168,24 @@ Measured across the 12-case adversarial control suite (`evaluateControlSuite`):
 
 ### Limits
 - Executes quote fetches synchronously in memory against a caller-supplied function rather than maintaining persistent settlement queues or live FX market connectivity.
+
+## Verify-and-Repair Loop (`rubric.json`)
+
+`VerifyAndRepairEngine` scores spend-decision records `0..100` against `rubric.json`, applies only deterministic mechanical repairs (up to `maxRounds = 3`), appends one JSONL audit line per round, and escalates non-mechanical faults (such as a non-zero double-entry ledger residual) without mutating them.
+
+| Check ID | Weight | Mechanical | Rule |
+|---|---:|---|---|
+| `currency_iso_format` | 20 | Yes | Trimmed uppercase 3-letter ISO-4217 currency code |
+| `reason_code_format` | 20 | Yes | Trimmed uppercase ASCII `SNAKE_CASE` |
+| `event_id_present` | 20 | Yes | Non-blank ID (deterministically derived via SHA-256 prefix if blank) |
+| `retry_after_bounds` | 20 | Yes | Clamped to `[0, 300]` seconds |
+| `ledger_balanced` | 20 | No | `ledgerResidualMinor == 0` (escalated for human review; never auto-repaired) |
+
+```bash
+mvn -B test -Dtest=VerifyAndRepairTest
+java -cp target/classes io.spendguard.VerifyAndRepairEngine rubric.json target/verify_repair_ledger.jsonl
+```
+
+Measured before -> after:
+- Mechanical fixture (`card-101`): **`20/100` -> `100/100`** (`1` round, `passed=true`, `6/6` JUnit tests passing).
+- Non-mechanical fault (`ledgerResidualMinor=-50`): **`80/100` -> `80/100`** (left untouched, `humanEscalations=[ledger_balanced]`).

@@ -1,0 +1,46 @@
+{
+  "threshold": 100,
+  "maxRounds": 3,
+  "checks": [
+    {
+      "id": "currency_iso_format",
+      "weight": 20,
+      "mechanical": true,
+      "minValue": 0,
+      "maxValue": 0,
+      "description": "Currency must be trimmed uppercase 3-letter ISO-4217 code"
+    },
+    {
+      "id": "reason_code_format",
+      "weight": 20,
+      "mechanical": true,
+      "minValue": 0,
+      "maxValue": 0,
+      "description": "Reason code must be trimmed uppercase ASCII snake_case"
+    },
+    {
+      "id": "event_id_present",
+      "weight": 20,
+      "mechanical": true,
+      "minValue": 0,
+      "maxValue": 0,
+      "description": "Event ID must be non-blank (deterministically derived if missing)"
+    },
+    {
+      "id": "retry_after_bounds",
+      "weight": 20,
+      "mechanical": true,
+      "minValue": 0,
+      "maxValue": 300,
+      "description": "retryAfterSeconds must stay within [0, 300]"
+    },
+    {
+      "id": "ledger_balanced",
+      "weight": 20,
+      "mechanical": false,
+      "minValue": 0,
+      "maxValue": 0,
+      "description": "Double-entry ledger residual must equal 0 minor units (human escalation only)"
+    }
+  ]
+}
