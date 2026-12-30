@@ -189,3 +189,19 @@ java -cp target/classes io.spendguard.VerifyAndRepairEngine rubric.json target/v
 Measured before -> after:
 - Mechanical fixture (`card-101`): **`20/100` -> `100/100`** (`1` round, `passed=true`, `6/6` JUnit tests passing).
 - Non-mechanical fault (`ledgerResidualMinor=-50`): **`80/100` -> `80/100`** (left untouched, `humanEscalations=[ledger_balanced]`).
+
+## Cross-Platform Mobile Release Readiness Gate
+
+After this, mobile release engineers can validate iOS App Store and Google Play submissions across semver format, monotonic build numbers, crash-free bps (`>= 9950`), cold-start latency (`<= 2500 ms`), frame-jank bps (`<= 200` frames over 16 ms), platform signing, and store-declaration completeness with `mvn -B test -Dtest=MobileReleaseReadinessTest`.
+
+`MobileReleaseReadinessGate` (`src/main/java/io/spendguard/MobileReleaseReadinessGate.java`) reuses `IdempotencyStore.sha256Hex` for deterministic decision fingerprints and wraps failing `telemetryProbe` callbacks in `ReleaseProbeException` with secret redaction.
+
+```bash
+mvn -B test -Dtest=MobileReleaseReadinessTest
+java -cp target/classes io.spendguard.MobileReleaseReadinessGate
+```
+
+Measured across the 12-case release suite (`8` unsafe, `4` valid): unguarded baseline blocks **`0 / 8`** -> `MobileReleaseReadinessGate` blocks **`8 / 8`** and approves **`4 / 4`** (`6 / 6` JUnit tests passing).
+
+### Limits
+- Evaluates release candidate metadata and synchronous `telemetryProbe` callbacks locally without calling App Store Connect, Google Play Console, or live crash-reporting APIs.
