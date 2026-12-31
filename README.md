@@ -205,3 +205,19 @@ Measured across the 12-case release suite (`8` unsafe, `4` valid): unguarded bas
 
 ### Limits
 - Evaluates release candidate metadata and synchronous `telemetryProbe` callbacks locally without calling App Store Connect, Google Play Console, or live crash-reporting APIs.
+
+## Product & Market API Guard
+
+After this, backend engineers can gate API requests across multiple product lines and strict `CountryPolicy` markets with per-tenant fixed-window rate limits, daily minor-unit volume caps, scope checks, payload-bound idempotency, and zero-sum `DoubleEntryLedger` postings using `mvn -B test -Dtest=ProductMarketApiGuardTest`.
+
+`ProductMarketApiGuard` (`src/main/java/io/spendguard/ProductMarketApiGuard.java`) fails closed on unregistered/disabled markets, unauthorized scopes, currency mismatches, cap breaches, and failing/null compliance probes (`ApiGuardDependencyException`, leaving ledger and quotas untouched).
+
+```bash
+mvn -B test -Dtest=ProductMarketApiGuardTest
+java -cp target/classes io.spendguard.ProductMarketApiGuard packs
+```
+
+Measured on the 12-case API control suite (`evaluateControlSuite`): baseline unguarded blocks **`0 / 12`** -> `ProductMarketApiGuard` blocks **`12 / 12`** (`6 / 6` JUnit tests passing; `100` random `IN`/`GB` requests + `100` replays hold `netSystemSum == 0`).
+
+### Limits
+- Tracks rate windows, daily UTC volume counters, and compliance callbacks in memory without a distributed Redis/PostgreSQL store or HTTP server wrapper.
