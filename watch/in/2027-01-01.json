@@ -1,0 +1,65 @@
+{
+  "date": "2027-01-01",
+  "country": "IN",
+  "updates": [
+    {
+      "id": "in_rbi_ppi_md",
+      "country": "IN",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156",
+      "old_hash": "8bff02988d258a31aa1fc722f760ef0b21a55090669e6b9d5ca8c4c89c9b0f61",
+      "new_hash": "f97f383500ea0d5cc3a9b9f401a8901618f250ee35ae750a74ac763182f916a0",
+      "expected_sha256": "8bff02988d258a31aa1fc722f760ef0b21a55090669e6b9d5ca8c4c89c9b0f61",
+      "current_sha256": "f97f383500ea0d5cc3a9b9f401a8901618f250ee35ae750a74ac763182f916a0",
+      "changed_lines": [
+        "Request RejectedThe requested URL was rejected. Please consult with your administrator.",
+        "Your support ID is: 1128561306955062888",
+        "[Go Back]"
+      ]
+    },
+    {
+      "id": "in_rbi_contactless_afa",
+      "country": "IN",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11999&Mode=0",
+      "old_hash": "218d3d4bfaa9cf134312bbd303aa6bef2bc312a12a11a7b9af470d4eaea01545",
+      "new_hash": "a78fc88069fdaa26a2ce8ab4499350c4a31408c2c12e68e2e82ed34605d01123",
+      "expected_sha256": "218d3d4bfaa9cf134312bbd303aa6bef2bc312a12a11a7b9af470d4eaea01545",
+      "current_sha256": "a78fc88069fdaa26a2ce8ab4499350c4a31408c2c12e68e2e82ed34605d01123",
+      "changed_lines": [
+        "Request RejectedThe requested URL was rejected. Please consult with your administrator.",
+        "Your support ID is: 1128561306952072782",
+        "[Go Back]"
+      ]
+    },
+    {
+      "id": "in_cert_in_70b",
+      "country": "IN",
+      "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+      "old_hash": "202c2f3953d792dcfb3ecb3634fc82ab75437ee596de89b8d59a211e8e42431f",
+      "new_hash": "b02f57352ba1dda970ae7ac6ac71d667944914aff54b5c7940952d3cfce3dc48",
+      "expected_sha256": "202c2f3953d792dcfb3ecb3634fc82ab75437ee596de89b8d59a211e8e42431f",
+      "current_sha256": "b02f57352ba1dda970ae7ac6ac71d667944914aff54b5c7940952d3cfce3dc48",
+      "changed_lines": [
+        "%PDF-1.5",
+        "%\ufffd\ufffd\ufffd\ufffd",
+        "1 0 obj",
+        "<>>>",
+        "endobj",
+        "2 0 obj",
+        "<>",
+        "endobj",
+        "3 0 obj",
+        "<>/ExtGState<>/ProcSet[/PDF/Text/ImageB/ImageC/ImageI] >>/MediaBox[ 0 0 595.32 841.92] /Contents 4 0 R/Group<>/Tabs/S/StructParents 0>>",
+        "endobj",
+        "4 0 obj",
+        "<>",
+        "stream",
+        "x\ufffd\ufffd\\m\ufffd\u06f8\u0011\ufffd",
+        "\ufffdA\ufffd",
+        "\ufffd\ufffd\ufffd\u2ae4k\u0010 \ufffdy\ufffd\u0016\ufffd\ufffd51P\u0014\ufffd\ufffd\ufffd\ufffd\ufffd={+\ufffdIs\ufffd\ufffd3CR\"mRV\u000e\ufffd\ufffde\ufffd",
+        "\u000e\ufffd\ufffd\ufffd!}W\ufffd\ufffd\ufffdf\ufffdX",
+        "\ufffd\ufffd/\ufffd^\u001f\u000e\ufffd\ufffdC\ufffd\ufffd\uebaew\ufffd\ufffd\ufffd\ufffd\u07ee\ufffd\u07df\ufffd\ufffd_\u0017_6\ufffd\ufffda\ufffd\ufffd^}:\ufffd\u001f\ufffdw\ufffd\u0761i_\ufffd\u02ae\ufffd\ufffdd\ufffd\ufffd\ufffd\u03ee\u07b1\ufffd\u027c\ufffd\ufffd|\ufffd\ufffd\u0019\ufffd",
+        "\ufffd\ufffde\\\ufffd\ufffd.3Q\ufffdJg\ufffd\ufffda\ufffd\ufffdOe\ufffde\ufffd\ufffdY\ufffd}\ufffdw\ufffd}\ufffd\ufffd\ufffd\ufffd\ufffd ,4\ufffd\ufffdI\ufffdM\u007f\ufffd\ufffd\u007f\u007f\ufffd\ufffd-\u0010F\ufffd"
+      ]
+    }
+  ]
+}
